@@ -1,0 +1,49 @@
+from flask import Flask, render_template, request, redirect, url_for
+
+app = Flask(__name__, template_folder='templates')
+
+# Simple in-memory storage for demo purposes
+users = []
+
+@app.route('/')
+def home():
+    return redirect(url_for('login'))
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    print("Rendering login.html")
+    if request.method == 'POST':
+        email = request.form['email']
+        password = request.form['password']
+        # Simple authentication logic
+        for user in users:
+            if user['email'] == email and user['password'] == password:
+                return f"Welcome back, {user['full_name']}!"
+        return "Invalid credentials. Please try again."
+    return render_template('login.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    print("Rendering register.html")
+
+    if request.method == 'POST':
+        # Capture form data
+        email = request.form['email']
+        password = request.form['password']
+        full_name = request.form['full_name']
+        qualification = request.form['qualification']
+        dob = request.form['dob']
+        # Save the user to the list (can be replaced with DB later)
+        users.append({
+            'email': email,
+            'password': password,
+            'full_name': full_name,
+            'qualification': qualification,
+            'dob': dob
+        })
+        return redirect(url_for('login'))
+    return render_template('register.html')
+
+if __name__ == '__main__':
+    app.run(debug=True)
