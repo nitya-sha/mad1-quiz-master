@@ -54,8 +54,8 @@ form input {
 }
 
 form input:focus {
-  border-color: #007bff;
-  box-shadow: 0 0 8px rgba(0, 123, 255, 0.6);
+  border-color: #ffae00;
+  box-shadow: 0 0 8px rgba(255, 145, 0, 0.6);
 }
 
 form button {
@@ -70,7 +70,7 @@ form button {
 }
 
 form button:hover {
-  background-color: #0056b3;
+  background-color: #b33300;
   transform: scale(1.05);
 }
 
@@ -90,6 +90,11 @@ a {
 a:hover {
   text-decoration: underline;
   color: #0056b3;
+}
+
+input:focus,
+button:focus {
+  outline: none; /* Change the outline color here */
 }
 
 /* Responsive Design */
