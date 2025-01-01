@@ -4,15 +4,29 @@ body {
   margin: 0;
   padding: 0;
   background-color: #f5f5f5;
+  background-image: url("/static/images/background.jpg"); /* Change the path to your image */
+  background-size: cover; /* Cover the entire background */
+  background-position: center; /* Center the image */
+  background-repeat: no-repeat; /* Prevent image from repeating */
+  height: 100vh; /* Full viewport height */
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .container {
   max-width: 400px;
-  margin: 50px auto;
   padding: 20px;
-  background-color: #fff;
+  background-color: rgba(
+    255,
+    255,
+    255,
+    0.9
+  ); /* Slight opacity to ensure readability */
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgba(248, 81, 3, 0.877);
+  z-index: 2; /* Ensure the container is on top of the background */
+  position: relative; /* Ensure relative positioning */
 }
 
 h2,
@@ -27,7 +41,7 @@ form {
 
 form label {
   margin-bottom: 8px;
-  font-weight: bold;
+  font-weight: italic;
 }
 
 form input {
@@ -36,20 +50,32 @@ form input {
   border: 1px solid #ddd;
   border-radius: 4px;
   font-size: 16px;
+  transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+form input:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 8px rgba(0, 123, 255, 0.6);
 }
 
 form button {
   padding: 10px;
-  background-color: #007bff;
+  background-color: #ff8800;
   color: white;
   border: none;
   border-radius: 4px;
   cursor: pointer;
   font-size: 16px;
+  transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out;
 }
 
 form button:hover {
   background-color: #0056b3;
+  transform: scale(1.05);
+}
+
+form button:active {
+  transform: scale(0.95);
 }
 
 a {
@@ -58,8 +84,24 @@ a {
   margin-top: 10px;
   color: #007bff;
   text-decoration: none;
+  transition: color 0.3s ease-in-out;
 }
 
 a:hover {
   text-decoration: underline;
+  color: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 600px) {
+  .container {
+    width: 90%;
+    padding: 15px;
+  }
+
+  form input,
+  form button {
+    width: 100%;
+    font-size: 14px;
+  }
 }
