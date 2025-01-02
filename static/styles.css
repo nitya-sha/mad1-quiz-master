@@ -1,3 +1,4 @@
+/* General reset or normalization */
 body {
   font-family: Arial, sans-serif;
   margin: 0;
@@ -96,16 +97,151 @@ button:focus {
   outline: none; /* Change the outline color here */
 }
 
-/* Responsive Design */
-@media (max-width: 600px) {
-  .container {
-    width: 90%;
-    padding: 15px;
-  }
+/* Dashboard Styles */
+header {
+  background: linear-gradient(90deg, #2e3b2e, #6a7b6a);
+  color: white;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 8px;
+}
 
-  form input,
-  form button {
-    width: 100%;
-    font-size: 14px;
-  }
+.dashboard {
+  padding: 20px;
+  background-color: rgba(
+    255,
+    255,
+    255,
+    0.8
+  ); /* Semi-transparent white overlay */
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.quiz-list {
+  background-color: #ffffff;
+  border-radius: 12px;
+  overflow-x: auto;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  padding: 15px;
+}
+
+.quiz-list table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.quiz-list th {
+  background: linear-gradient(90deg, #2e3b2e, #6a7b6a);
+  color: white;
+  border-radius: 8px 8px 0 0;
+}
+
+.quiz-list td {
+  color: #333;
+}
+
+.quiz-list .action-btns a {
+  padding: 10px 15px;
+  margin: 5px;
+  text-decoration: none;
+  color: white;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}
+
+.quiz-list .view-btn {
+  background-color: #4b5320; /* Olive Green */
+}
+
+.quiz-list .start-btn {
+  background-color: #ffd700; /* Gold Accent */
+}
+
+.quiz-list .view-btn:hover {
+  background-color: #3b4129; /* Dark olive green */
+}
+
+.quiz-list .start-btn:hover {
+  background-color: #e5a716; /* Rich gold */
+}
+
+/* Login and Register Styles (existing from yesterday) */
+.login-form {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.login-form h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.login-form input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.login-form button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2e3b2e;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.login-form button:hover {
+  background-color: #6a7b6a;
+}
+
+/* Register form styles */
+.register-form {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.register-form h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.register-form input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.register-form button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2e3b2e;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.register-form button:hover {
+  background-color: #6a7b6a;
 }

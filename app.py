@@ -45,5 +45,9 @@ def register():
         return redirect(url_for('login'))
     return render_template('register.html')
 
+@app.route('/userdashboard')
+def user_dashboard():
+    return render_template('userdashboard.html')
+
 if __name__ == '__main__':
     app.run(debug=True)
