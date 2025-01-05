@@ -1,6 +1,21 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for,jsonify
+from models import db
+
+ 
 
 app = Flask(__name__, template_folder='templates')
+
+# Configuration
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///quiz_app.db'  # SQLite database file
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+
+
+# Initialize the database
+db.init_app(app)
+
+with app.app_context():
+    db.create_all()
 
 # Simple in-memory storage for demo purposes
 users = []
