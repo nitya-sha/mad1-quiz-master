@@ -4,11 +4,15 @@ from models import db, User
 from werkzeug.security import check_password_hash
 from dotenv import load_dotenv
 import os
+from routes.auth_routes import auth_bp
+
 
 load_dotenv()
 app = Flask(__name__, template_folder='templates')
 
 os.makedirs(os.path.join(os.getcwd(), 'instance'), exist_ok=True)
+
+app.register_blueprint(auth_bp, url_prefix='/auth')
 
 # Configuration
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///quiz_master.db'  # SQLite database file
@@ -34,12 +38,7 @@ with app.app_context():
     db.create_all()
     print("✅ Database and tables created successfully.")
     
-# Admin credentials (hardcoded)
-ADMIN_EMAIL = "admin@example.com"
-ADMIN_PASSWORD = "adminpassword"
 
-# Simple in-memory storage for demo purposes
-users = []
 
 @app.route('/')
 def home():
@@ -53,7 +52,7 @@ def login():
         email = request.form['email']
         password = request.form['password']
         # Simple authentication logic
-        for user in users:
+        for user in User:
             if user['email'] == email and user['password'] == password:
                 return f"Welcome back, {user['full_name']}!"
         return "Invalid credentials. Please try again."
@@ -71,7 +70,7 @@ def register():
         qualification = request.form['qualification']
         dob = request.form['dob']
         # Save the user to the list (can be replaced with DB later)
-        users.append({
+        User.append({
             'email': email,
             'password': password,
             'full_name': full_name,
