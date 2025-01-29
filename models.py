@@ -13,9 +13,12 @@ class User(UserMixin, db.Model):
     full_name = db.Column(db.String(120), nullable=False)
     qualification = db.Column(db.String(120), nullable=True)
     dob = db.Column(db.Date, nullable=False)
-
+    is_admin = db.Column(db.Boolean, default=False)
     # Relationships
     scores = db.relationship('Score', backref='user', lazy=True)
+    
+    def get_id(self):
+        return str(self.user_id)
 
     def __repr__(self):
         return f"<User {self.username}>"

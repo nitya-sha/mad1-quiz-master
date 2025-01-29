@@ -11,13 +11,13 @@
       <h2>Welcome to Quiz Master</h2>
       <h3>Login</h3>
       <form method="POST">
-        <label for="email">Username (E-mail):</label>
-        <input type="email" id="email" name="email" required />
+        <label for="username">Username (E-mail):</label>
+        <input type="text" id="username" name="username" required />
         <label for="password">Password:</label>
         <input type="password" id="password" name="password" required />
         <button type="submit">Login</button>
       </form>
-      <a href="{{ url_for('register') }}">Create new user?</a>
+      <a href="{{ url_for('auth.register') }}">Create new user?</a>
     </div>
   </body>
 </html>
