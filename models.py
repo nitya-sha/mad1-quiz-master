@@ -12,7 +12,7 @@ class User(UserMixin, db.Model):
     password = db.Column(db.String(120), nullable=False)
     full_name = db.Column(db.String(120), nullable=False)
     qualification = db.Column(db.String(120), nullable=True)
-    dob = db.Column(db.Date, nullable=False)
+    dob = db.Column(db.Date, nullable=True)
     is_admin = db.Column(db.Boolean, default=False)
     # Relationships
     scores = db.relationship('Score', backref='user', lazy=True)

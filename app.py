@@ -6,11 +6,13 @@ import os
 from routes.auth_routes import auth_bp
 from routes.admin_routes import admin_bp  
 from routes.user_routes import user_bp  
+from werkzeug.security import generate_password_hash
 
 # Load environment variables
 load_dotenv()
 
 app = Flask(__name__, template_folder='templates')
+
 
 app.register_blueprint(auth_bp, url_prefix='/auth')  # Register auth routes
 app.register_blueprint(admin_bp, url_prefix='/admin')  # URL prefix for admin dashboard
@@ -37,6 +39,37 @@ def load_user(user_id):
 with app.app_context():
     db.create_all()
     print("✅ Database and tables created successfully.")
+    
+def create_admin_user():
+    # Get the admin credentials from .env
+    admin_username = os.getenv("ADMIN_USERNAME")
+    admin_password = os.getenv("ADMIN_PASSWORD_HASH")
+    
+    # Check if the admin user already exists
+    admin_exists = User.query.filter_by(username=admin_username).first()
+    
+    if not admin_exists:
+        # If admin user does not exist, create a new one
+        hashed_password = generate_password_hash(admin_password)
+        admin_user = User(
+            username='admin_username',
+            password=hashed_password,
+            full_name="Admin",
+            qualification='Admin Qualified',
+            dob=None,
+            is_admin=True
+        )
+        
+        # Add the admin user to the database
+        db.session.add(admin_user)
+        db.session.commit()
+
+        print("Admin user added successfully!")
+    else:
+        print("Admin user already exists.")
+
+with app.app_context():
+ create_admin_user()
 
 # Home Route
 @app.route('/')

@@ -33,6 +33,7 @@ def login():
 
         if user and check_password_hash(user.password, password):
             login_user(user)
+            print(f"User: {user.username}, Admin: {user.is_admin}")
 
             if user.is_admin:
                 flash("Admin login successful!", "success")
