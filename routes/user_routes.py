@@ -1,6 +1,5 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, flash, redirect, url_for
 from flask_login import login_required, current_user
-from flask import flash, redirect, url_for
 
 user_bp = Blueprint('user', __name__)
 

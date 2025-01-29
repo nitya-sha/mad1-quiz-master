@@ -33,14 +33,13 @@ def login():
 
         if user and check_password_hash(user.password, password):
             login_user(user)
-            print(f"User: {user.username}, Admin: {user.is_admin}")
 
             if user.is_admin:
                 flash("Admin login successful!", "success")
-                return redirect(url_for('admin_dashboard'))  # Redirect to admin dashboard
+                return redirect(url_for('admin.admin_dashboard'))  # Redirect to admin dashboard
             
             flash("Login successful!", "success")
-            return redirect(url_for('user_dashboard'))  # Redirect to user dashboard
+            return redirect(url_for('user.user_dashboard'))  # Redirect to user dashboard
 
         flash("Invalid credentials. Please try again.", "danger")
 

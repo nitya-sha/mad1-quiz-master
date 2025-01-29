@@ -54,7 +54,8 @@
               Search
             </button>
           </form>
-          <a class="btn btn-danger ms-3" href="#">Logout</a>
+          <a href="{{ url_for('auth.logout') }}"
+          class="btn btn-outline-danger ms-2">Logout</a>
         </div>
       </div>
     </nav>
