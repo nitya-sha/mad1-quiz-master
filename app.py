@@ -1,12 +1,12 @@
 from flask import Flask, render_template, request, redirect, url_for
 from flask_login import LoginManager, current_user
-from models import db, User
+from models import db, User, SQLAlchemy
 from dotenv import load_dotenv
 import os
 from routes.auth_routes import auth_bp
 from routes.admin_routes import admin_bp  
 from routes.user_routes import user_bp  
-from werkzeug.security import generate_password_hash
+from datetime import datetime
 
 # Load environment variables
 load_dotenv()
@@ -39,38 +39,35 @@ def load_user(user_id):
 with app.app_context():
     db.create_all()
     print("✅ Database and tables created successfully.")
-    
+
 def create_admin_user():
-    # Get the admin credentials from .env
-    admin_username = os.getenv("ADMIN_USERNAME")
-    admin_password = os.getenv("ADMIN_PASSWORD_HASH")
-    
+    # Retrieve admin credentials from .env
+    admin_username = os.getenv('ADMIN_USERNAME')
+    admin_password_hash = os.getenv('ADMIN_PASSWORD_HASH')
+
     # Check if the admin user already exists
-    admin_exists = User.query.filter_by(username=admin_username).first()
-    
-    if not admin_exists:
-        # If admin user does not exist, create a new one
-        hashed_password = generate_password_hash(admin_password)
+    admin_user = User.query.filter_by(username=admin_username).first()
+
+    if not admin_user:
+        # If admin doesn't exist, create a new one
         admin_user = User(
-            username='admin_username',
-            password=hashed_password,
+            username=admin_username,
+            password=admin_password_hash,
             full_name="Admin",
-            qualification='Admin Qualified',
-            dob=None,
-            is_admin=True
+            qualification="Admin Qualified",
+            dob=datetime.strptime('1990-01-01', '%Y-%m-%d'),  # Placeholder for DOB
+            is_admin=True  # Set is_admin to True
         )
-        
-        # Add the admin user to the database
         db.session.add(admin_user)
         db.session.commit()
-
-        print("Admin user added successfully!")
+        print("Admin user created successfully.")
     else:
         print("Admin user already exists.")
 
-with app.app_context():
- create_admin_user()
-
+# Call the function to ensure admin user is created on startup
+@app.before_request
+def create_admin():
+    create_admin_user()
 # Home Route
 @app.route('/')
 def home():
