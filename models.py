@@ -57,6 +57,7 @@ class Quiz(db.Model):
     __tablename__ = 'quizzes'
 
     quiz_id = db.Column(db.Integer, primary_key=True)
+    name=db.Column(db.String(100), nullable=False)
     chapter_id = db.Column(db.Integer, db.ForeignKey('chapters.chapter_id'), nullable=False)
     date_of_quiz = db.Column(db.Date, nullable=False)
     time_duration = db.Column(db.String(10), nullable=False)  # Format: HH:MM

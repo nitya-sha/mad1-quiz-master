@@ -7,6 +7,7 @@ from routes.auth_routes import auth_bp
 from routes.admin_routes import admin_bp  
 from routes.user_routes import user_bp  
 from datetime import datetime
+from flask_migrate import Migrate
 
 # Load environment variables
 load_dotenv()
@@ -23,6 +24,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = os.getenv('FLASK_SECRET_KEY')
 
 db.init_app(app)
+migrate = Migrate(app, db)
 
 login_manager = LoginManager(app)
 login_manager.login_view = 'auth.login'  
