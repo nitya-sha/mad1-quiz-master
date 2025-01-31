@@ -3,8 +3,8 @@ body {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
-  background-color: #f5f5f5;
-  background-image: url("/static/images/back.jpg"); /* Change the path to your image */
+  background-color: #fbf5f5;
+  background-image: url("/static/images/bg.jpg"); /* Change the path to your image */
   background-size: cover; /* Cover the entire background */
   background-position: center; /* Center the image */
   background-repeat: no-repeat; /* Prevent image from repeating */
@@ -21,10 +21,10 @@ body {
     255,
     255,
     255,
-    0.9
+    0.168
   ); /* Slight opacity to ensure readability */
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(248, 81, 3, 0.877);
+  box-shadow: 0 4px 8px rgba(209, 192, 185, 0.877);
   z-index: 2; /* Ensure the container is on top of the background */
   position: relative; /* Ensure relative positioning */
 }
@@ -54,13 +54,13 @@ form input {
 }
 
 form input:focus {
-  border-color: #ffae00;
-  box-shadow: 0 0 8px rgba(255, 145, 0, 0.6);
+  border-color: #d9d5ca;
+  box-shadow: 0 0 8px rgba(247, 244, 241, 0.6);
 }
 
 form button {
   padding: 10px;
-  background-color: #ff8800;
+  background-color: #41d96c;
   color: white;
   border: none;
   border-radius: 4px;
@@ -70,7 +70,7 @@ form button {
 }
 
 form button:hover {
-  background-color: #b33300;
+  background-color: #3fc048;
   transform: scale(1.05);
 }
 
@@ -82,14 +82,14 @@ a {
   text-align: center;
   display: block;
   margin-top: 10px;
-  color: #007bff;
+  color: #ebf261;
   text-decoration: none;
   transition: color 0.3s ease-in-out;
 }
 
 a:hover {
   text-decoration: underline;
-  color: #0056b3;
+  color: #deec61;
 }
 
 input:focus,
@@ -140,7 +140,7 @@ header {
 }
 
 .quiz-list td {
-  color: #333;
+  color: #8d7171;
 }
 
 .quiz-list .action-btns a {
@@ -153,22 +153,21 @@ header {
 }
 
 .quiz-list .view-btn {
-  background-color: #4b5320; /* Olive Green */
+  background-color: #4b5320;
 }
 
 .quiz-list .start-btn {
-  background-color: #ffd700; /* Gold Accent */
+  background-color: #ffd700;
 }
 
 .quiz-list .view-btn:hover {
-  background-color: #3b4129; /* Dark olive green */
+  background-color: #3b4129;
 }
 
 .quiz-list .start-btn:hover {
-  background-color: #e5a716; /* Rich gold */
+  background-color: #e5a716;
 }
 
-/* Login and Register Styles (existing from yesterday) */
 .login-form {
   width: 100%;
   max-width: 400px;
@@ -176,7 +175,7 @@ header {
   background: #ffffff;
   padding: 20px;
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgba(231, 17, 17, 0.1);
 }
 
 .login-form h2 {

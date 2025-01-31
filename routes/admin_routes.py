@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify
 from flask_login import login_required, current_user
 from models import db, User, Subject, Chapter, Quiz, Question
+from forms import SubjectForm
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -13,28 +14,37 @@ def admin_dashboard():
     return render_template('admin_dashboard.html')
 
 # CRUD for Subjects
-@admin_bp.route('/subject/create', methods=['POST'])
+@admin_bp.route('/subjects', methods=['GET'])
+@login_required
+def subjects():
+    subjects = Subject.query.all()
+    return render_template('subjects.html', subjects=subjects)
+
+@admin_bp.route('/subject/create', methods=['GET','POST'])
 @login_required
 def create_subject():
-    name = request.form.get('name')
-    description = request.form.get('description')
-    if name:
+    form = SubjectForm()
+    if form.validate_on_submit():
+        name = form.name.data
+        description = form.description.data
         new_subject = Subject(name=name, description=description)
         db.session.add(new_subject)
         db.session.commit()
         flash('Subject created successfully!', 'success')
-    return redirect(url_for('admin.admin_dashboard'))
+        return redirect(url_for('admin.subjects'))
+    return render_template('subjects.html', form=form,form_action=url_for('admin.create_subject'), form_title="Create New Subject", submit_button_text="Create",subjects=Subject.query.all())
 
-@admin_bp.route('/subject/edit/<int:subject_id>', methods=['POST'])
+@admin_bp.route('/subject/edit/<int:subject_id>', methods=['GET','POST'])
 @login_required
 def edit_subject(subject_id):
     subject = Subject.query.get_or_404(subject_id)
-    if subject:
+    if request.method == 'POST':
         subject.name = request.form.get('name')
         subject.description = request.form.get('description')
         db.session.commit()
         flash('Subject updated successfully!', 'success')
-    return redirect(url_for('admin.admin_dashboard'))
+        return redirect(url_for('admin.subjects'))
+    return render_template('subjects.html', form_action='admin.edit_subject', form_title="Edit Subject", submit_button_text="Update", form_data=subject)
 
 @admin_bp.route('/subject/delete/<int:subject_id>', methods=['POST'])
 @login_required
@@ -44,7 +54,7 @@ def delete_subject(subject_id):
         db.session.delete(subject)
         db.session.commit()
         flash('Subject deleted successfully!', 'danger')
-    return redirect(url_for('admin.admin_dashboard'))
+    return redirect(url_for('admin.subjects'))
 
 # CRUD for Chapters
 @admin_bp.route('/chapter/create', methods=['POST'])
@@ -177,7 +187,17 @@ def delete_question(question_id):
 @login_required
 def view_users():
     users = User.query.all()
-    return render_template('admin_users.html', users=users)
+    return render_template('users.html', users=users)
+
+@admin_bp.route('/delete_user/<int:user_id>', methods=['POST'])
+def delete_user(user_id):
+    user = User.query.get(user_id)
+    if user:
+        db.session.delete(user)
+        db.session.commit()
+        return jsonify({"success": True, "message": "User deleted"})
+    return jsonify({"success": False, "message": "User not found"})
+
 
 
 @admin_bp.route('/admin_summary')

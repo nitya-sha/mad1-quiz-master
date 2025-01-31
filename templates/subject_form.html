@@ -1,0 +1,31 @@
+<!-- templates/_subject_form.html -->
+<form action="{{ url_for(form_action) }}" method="POST">
+  <!-- CSRF Token for security -->
+  {{ form.hidden_tag() }}
+
+  <!-- Subject Name -->
+  <div class="mb-3">
+    <label for="name" class="form-label">Subject Name</label>
+    <input
+      type="text"
+      class="form-control"
+      id="name"
+      name="name"
+      value="{{ form_data.name }}"
+      required
+    />
+  </div>
+
+  <!-- Subject Description -->
+  <div class="mb-3">
+    <label for="description" class="form-label">Description</label>
+    <textarea class="form-control" id="description" name="description" rows="3">
+{{ form_data.description }}</textarea
+    >
+  </div>
+
+  <!-- Submit Button -->
+  <button type="submit" class="btn btn-primary">
+    {{ submit_button_text }}
+  </button>
+</form>
