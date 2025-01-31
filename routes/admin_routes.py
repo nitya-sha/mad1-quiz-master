@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, request
+from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify
 from flask_login import login_required, current_user
 from models import db, User, Subject, Chapter, Quiz, Question
 
@@ -180,10 +180,23 @@ def view_users():
     return render_template('admin_users.html', users=users)
 
 
-# In admin_routes.py
-@admin_bp.route('/admin/admin_summary')
+@admin_bp.route('/admin_summary')
 def admin_summary():
-    return render_template('admin_summary.html')  
+    subjects = Subject.query.all()
+    quizzes = Quiz.query.all()
+
+    subject_labels = [subject.name for subject in subjects]
+    subject_counts = [len(subject.chapters) for subject in subjects]  # Assuming each subject has chapters
+
+    quiz_labels = [quiz.name for quiz in quizzes]
+    quiz_counts = [1 for _ in quizzes]  # Count occurrences
+
+    return jsonify({
+        "subject_labels": subject_labels,
+        "subject_counts": subject_counts,
+        "quiz_labels": quiz_labels,
+        "quiz_counts": quiz_counts
+    })
 
 @admin_bp.route('/admin/admin_search', methods=['GET', 'POST'])
 def admin_search():
