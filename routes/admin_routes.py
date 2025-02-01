@@ -1,7 +1,6 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify
 from flask_login import login_required, current_user
 from models import db, User, Subject, Chapter, Quiz, Question
-from forms import SubjectForm
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -14,27 +13,39 @@ def admin_dashboard():
     return render_template('admin_dashboard.html')
 
 # CRUD for Subjects
+
 @admin_bp.route('/subjects', methods=['GET'])
 @login_required
 def subjects():
     subjects = Subject.query.all()
     return render_template('subjects.html', subjects=subjects)
 
-@admin_bp.route('/subject/create', methods=['GET','POST'])
+@admin_bp.route('/subject/create', methods=['GET', 'POST'])
 @login_required
 def create_subject():
-    form = SubjectForm()
-    if form.validate_on_submit():
-        name = form.name.data
-        description = form.description.data
+    if request.method == 'POST':
+        name = request.form.get('name')
+        description = request.form.get('description')
+        if not name or not description:
+            flash('Please fill out all fields', 'danger')
+            return redirect(url_for('admin.create_subject'))
         new_subject = Subject(name=name, description=description)
         db.session.add(new_subject)
         db.session.commit()
         flash('Subject created successfully!', 'success')
         return redirect(url_for('admin.subjects'))
-    return render_template('subjects.html', form=form,form_action=url_for('admin.create_subject'), form_title="Create New Subject", submit_button_text="Create",subjects=Subject.query.all())
+    
+    # Render a form template that can be reused for add/edit
+    return render_template(
+        'subject_form.html',
+        form_action=url_for('admin.create_subject'),
+        form_title="Create New Subject",
+        submit_button_text="Create",
+        subject=None,               # No subject for creation
+        subjects=Subject.query.all()  # If needed, for example to show a list
+    )
 
-@admin_bp.route('/subject/edit/<int:subject_id>', methods=['GET','POST'])
+@admin_bp.route('/subject/edit/<int:subject_id>', methods=['GET', 'POST'])
 @login_required
 def edit_subject(subject_id):
     subject = Subject.query.get_or_404(subject_id)
@@ -44,7 +55,26 @@ def edit_subject(subject_id):
         db.session.commit()
         flash('Subject updated successfully!', 'success')
         return redirect(url_for('admin.subjects'))
-    return render_template('subjects.html', form_action='admin.edit_subject', form_title="Edit Subject", submit_button_text="Update", form_data=subject)
+    
+    # Reuse the same form template and pass the subject to pre-populate fields
+    return render_template(
+        'subject_form.html',
+        form_action=url_for('admin.edit_subject', subject_id=subject.subject_id),
+        form_title="Edit Subject",
+        submit_button_text="Update",
+        subject=subject
+    )
+
+@admin_bp.route('/admin/subject/<int:subject_id>/chapters')
+@login_required
+def view_chapters(subject_id):
+    if not current_user.is_admin:
+        flash("Access denied!", "danger")
+        return redirect(url_for('index'))
+    
+    subject = Subject.query.get_or_404(subject_id)
+    chapters = Chapter.query.filter_by(subject_id=subject_id).all()
+    return render_template('chapters.html', subject=subject, chapters=chapters)
 
 @admin_bp.route('/subject/delete/<int:subject_id>', methods=['POST'])
 @login_required
@@ -57,41 +87,54 @@ def delete_subject(subject_id):
     return redirect(url_for('admin.subjects'))
 
 # CRUD for Chapters
-@admin_bp.route('/chapter/create', methods=['POST'])
+
+@admin_bp.route('/chapter/create', methods=['GET', 'POST'])
 @login_required
 def create_chapter():
-    subject_id = request.form.get('subject_id')
-    name = request.form.get('name')
-    description = request.form.get('description')
-    if subject_id and name:
-        new_chapter = Chapter(subject_id=subject_id, name=name, description=description)
+    if request.method == 'POST':
+        name = request.form.get('name')
+        description = request.form.get('description')
+        subject_id = request.form.get('subject_id')
+        if not name or not description or not subject_id:
+            flash('Please fill out all fields', 'danger')
+            return redirect(url_for('admin.create_chapter'))
+        new_chapter = Chapter(name=name, description=description, subject_id=subject_id)
         db.session.add(new_chapter)
         db.session.commit()
         flash('Chapter created successfully!', 'success')
-    return redirect(url_for('admin.admin_dashboard'))
+        return redirect(url_for('admin.view_chapters', subject_id=subject_id))
+    
+    subjects = Subject.query.all()  # Needed to select which subject the chapter belongs to
+    return render_template(
+        'chapter_form.html',
+        form_action=url_for('admin.create_chapter'),
+        form_title="Create New Chapter",
+        submit_button_text="Create",
+        chapter=None,
+        subjects=subjects
+    )
 
-@admin_bp.route('/chapter/edit/<int:chapter_id>', methods=['POST'])
+@admin_bp.route('/chapter/edit/<int:chapter_id>', methods=['GET', 'POST'])
 @login_required
 def edit_chapter(chapter_id):
     chapter = Chapter.query.get_or_404(chapter_id)
-    if chapter:
+    if request.method == 'POST':
         chapter.name = request.form.get('name')
         chapter.description = request.form.get('description')
         db.session.commit()
         flash('Chapter updated successfully!', 'success')
-    return redirect(url_for('admin.admin_dashboard'))
-
-@admin_bp.route('/chapter/delete/<int:chapter_id>', methods=['POST'])
-@login_required
-def delete_chapter(chapter_id):
-    chapter = Chapter.query.get_or_404(chapter_id)
-    if chapter:
-        db.session.delete(chapter)
-        db.session.commit()
-        flash('Chapter deleted successfully!', 'danger')
-    return redirect(url_for('admin.admin_dashboard'))
+        return redirect(url_for('admin.view_chapters', subject_id=chapter.subject_id))
+    
+    return render_template(
+        'chapter_form.html',
+        form_action=url_for('admin.edit_chapter', chapter_id=chapter.id),
+        form_title="Edit Chapter",
+        submit_button_text="Update",
+        chapter=chapter
+    )
 
 # CRUD for Quizzes
+
 @admin_bp.route('/quiz/create', methods=['POST'])
 @login_required
 def create_quiz():
@@ -120,8 +163,18 @@ def edit_quiz(quiz_id):
     
     db.session.commit()
     flash('Quiz updated successfully!', 'success')
-
     return redirect(url_for('admin.admin_dashboard'))
+
+@admin_bp.route('/admin/quiz/<int:quiz_id>/questions')
+@login_required
+def view_quiz(quiz_id):
+    if not current_user.is_admin:
+        flash("Access denied!", "danger")
+        return redirect(url_for('index'))
+
+    quiz = Quiz.query.get_or_404(quiz_id)
+    questions = Question.query.filter_by(quiz_id=quiz_id).all()
+    return render_template('quiz_view.html', quiz=quiz, questions=questions)
 
 @admin_bp.route('/quiz/delete/<int:quiz_id>', methods=['POST'])
 @login_required
@@ -133,8 +186,8 @@ def delete_quiz(quiz_id):
         flash('Quiz deleted successfully!', 'danger')
     return redirect(url_for('admin.admin_dashboard'))
 
-
 # CRUD for Questions
+
 @admin_bp.route('/question/create', methods=['POST'])
 @login_required
 def create_question():
@@ -146,10 +199,15 @@ def create_question():
     option_d = request.form.get('option_d')
     correct_answer = request.form.get('correct_answer')
     if quiz_id and question_text:
-        new_question = Question(quiz_id=quiz_id, question_text=question_text, 
-                                option_a=option_a, option_b=option_b, 
-                                option_c=option_c, option_d=option_d, 
-                                correct_answer=correct_answer)
+        new_question = Question(
+            quiz_id=quiz_id,
+            question_text=question_text,
+            option_a=option_a,
+            option_b=option_b,
+            option_c=option_c,
+            option_d=option_d,
+            correct_answer=correct_answer
+        )
         db.session.add(new_question)
         db.session.commit()
         flash('Question created successfully!', 'success')
@@ -158,18 +216,16 @@ def create_question():
 @admin_bp.route('/question/edit/<int:question_id>', methods=['POST'])
 @login_required
 def edit_question(question_id):
-    question = Question.query.get(question_id)
-    if question:
-        question.question_text = request.form.get('question_text')
-        question.option_a = request.form.get('option_a')
-        question.option_b = request.form.get('option_b')
-        question.option_c = request.form.get('option_c')
-        question.option_d = request.form.get('option_d')
-        question.correct_answer = request.form.get('correct_answer')
-        db.session.commit()
-        flash('Question updated successfully!', 'success')
+    question = Question.query.get_or_404(question_id)
+    question.question_text = request.form.get('question_text')
+    question.option_a = request.form.get('option_a')
+    question.option_b = request.form.get('option_b')
+    question.option_c = request.form.get('option_c')
+    question.option_d = request.form.get('option_d')
+    question.correct_answer = request.form.get('correct_answer')
+    db.session.commit()
+    flash('Question updated successfully!', 'success')
     return redirect(url_for('admin.admin_dashboard'))
-
 
 @admin_bp.route('/question/delete/<int:question_id>', methods=['POST'])
 @login_required
@@ -178,11 +234,10 @@ def delete_question(question_id):
     db.session.delete(question)
     db.session.commit()
     flash('Question deleted successfully!', 'danger')
-    
     return redirect(url_for('admin.admin_dashboard'))
 
-
 # View all users
+
 @admin_bp.route('/users')
 @login_required
 def view_users():
@@ -198,8 +253,6 @@ def delete_user(user_id):
         return jsonify({"success": True, "message": "User deleted"})
     return jsonify({"success": False, "message": "User not found"})
 
-
-
 @admin_bp.route('/admin_summary')
 def admin_summary():
     subjects = Subject.query.all()
@@ -208,8 +261,9 @@ def admin_summary():
     subject_labels = [subject.name for subject in subjects]
     subject_counts = [len(subject.chapters) for subject in subjects]  # Assuming each subject has chapters
 
-    quiz_labels = [quiz.name for quiz in quizzes]
-    quiz_counts = [1 for _ in quizzes]  # Count occurrences
+    # Adjust quiz attribute as needed (for example, if there's a title or name attribute)
+    quiz_labels = [str(quiz.date) for quiz in quizzes]  
+    quiz_counts = [1 for _ in quizzes]
 
     return jsonify({
         "subject_labels": subject_labels,
@@ -226,5 +280,4 @@ def admin_search():
         results = Subject.query.filter(Subject.name.contains(query)).all()
     else:
         results = []
-
     return render_template('admin_search.html', query=query, results=results)
