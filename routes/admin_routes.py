@@ -65,16 +65,12 @@ def edit_subject(subject_id):
         subject=subject
     )
 
-@admin_bp.route('/admin/subject/<int:subject_id>/chapters')
-@login_required
+@admin_bp.route('/subject/<int:subject_id>/chapters')
 def view_chapters(subject_id):
-    if not current_user.is_admin:
-        flash("Access denied!", "danger")
-        return redirect(url_for('index'))
-    
     subject = Subject.query.get_or_404(subject_id)
     chapters = Chapter.query.filter_by(subject_id=subject_id).all()
     return render_template('chapters.html', subject=subject, chapters=chapters)
+
 
 @admin_bp.route('/subject/delete/<int:subject_id>', methods=['POST'])
 @login_required
@@ -87,6 +83,15 @@ def delete_subject(subject_id):
     return redirect(url_for('admin.subjects'))
 
 # CRUD for Chapters
+@admin_bp.route("/chapters")
+@admin_bp.route("/chapters/<int:subject_id>")
+def all_chapters(subject_id=None):
+    if subject_id:
+        chapters = Chapter.query.filter_by(subject_id=subject_id).all()
+    else:
+        chapters = Chapter.query.all()  # Show all chapters when accessed directly
+    subjects = Subject.query.options(db.joinedload(Subject.chapters)).all()  # Load subjects & chapters
+    return render_template("chapters.html", chapters=chapters, subjects=subjects)
 
 @admin_bp.route('/chapter/create', methods=['GET', 'POST'])
 @login_required
@@ -94,24 +99,28 @@ def create_chapter():
     if request.method == 'POST':
         name = request.form.get('name')
         description = request.form.get('description')
-        subject_id = request.form.get('subject_id')
+        subject_id = request.form.get('subject_id')  
+        
         if not name or not description or not subject_id:
             flash('Please fill out all fields', 'danger')
             return redirect(url_for('admin.create_chapter'))
+
+        # Create new chapter
         new_chapter = Chapter(name=name, description=description, subject_id=subject_id)
         db.session.add(new_chapter)
         db.session.commit()
+
         flash('Chapter created successfully!', 'success')
-        return redirect(url_for('admin.view_chapters', subject_id=subject_id))
-    
-    subjects = Subject.query.all()  # Needed to select which subject the chapter belongs to
+        return redirect(url_for('admin.chapters')) 
+
+    subjects = Subject.query.all()  # Get all subjects from the database
+
     return render_template(
         'chapter_form.html',
         form_action=url_for('admin.create_chapter'),
         form_title="Create New Chapter",
         submit_button_text="Create",
-        chapter=None,
-        subjects=subjects
+        subjects=subjects  
     )
 
 @admin_bp.route('/chapter/edit/<int:chapter_id>', methods=['GET', 'POST'])
@@ -134,6 +143,11 @@ def edit_chapter(chapter_id):
     )
 
 # CRUD for Quizzes
+@admin_bp.route('/quizzes', methods=['GET'])
+@login_required
+def all_quizzes():
+    quizzes = Quiz.query.all()  # Or filter as needed
+    return render_template('quiz.html', quizzes=quizzes)
 
 @admin_bp.route('/quiz/create', methods=['POST'])
 @login_required

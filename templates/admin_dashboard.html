@@ -5,117 +5,83 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard</title>
     <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
     />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
-    <div class="d-flex">
-      <!-- Sidebar -->
-      <nav class="bg-dark text-white p-3" style="width: 250px; height: 100vh">
-        <h3 class="text-center">Admin Panel</h3>
-        <ul class="nav flex-column">
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.admin_dashboard') }}"
-              class="nav-link text-white"
-              >Dashboard</a
-            >
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.view_users') }}"
-              class="nav-link text-white"
-              >Users</a
-            >
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.admin_summary') }}"
-              class="nav-link text-white"
-              >Summary</a
-            >
-          </li>
-          <li class="nav-item">
-            <a
-              href="{{ url_for('admin.subjects') }}" 
-              class="nav-link text-white"
-              >Subjects</a
-            >            
-            <ul class="list-unstyled ms-3">
-              {% for subject in subjects %}
-              <li>
-                <a
-                  href="{{ url_for('admin.edit_subject', subject_id=subject.id) }}"
-                  class="text-white"
-                >
-                  Edit {{ subject.name }}
-                </a>
-              </li>
-              {% endfor %}
-            </ul>
-          </li>
-          <li class="nav-item">
-            <a href="/admin/chapter" class="nav-link text-white">Chapters</a>
-          </li>
-          <li class="nav-item">
-            <a href="/admin/quiz" class="nav-link text-white">Quizzes</a>
-          </li>
-          <li class="nav-item">
-            <a href="/admin/question" class="nav-link text-white">Questions</a>
-          </li>
-        </ul>
-      </nav>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="{{ url_for('admin.admin_dashboard') }}"
+          >Quiz App Admin</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+          aria-controls="navbarNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.admin_dashboard') }}"
+                >Home</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.admin_summary') }}"
+                >Summary</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.subjects') }}"
+                >Subjects</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.all_quizzes') }}"
+                >Quiz</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.admin_search') }}"
+                >Search</a
+              >
+            </li>
+          </ul>
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('auth.logout') }}">Logout</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
 
-      <!-- Main Content -->
-   <div class="container-fluid p-4">
+    <!-- Main Content -->
+    <div class="container mt-4">
       <h1 class="text-center">Welcome Admin!</h1>
       <h4 class="text-center text-muted">What would you like to do today?</h4>
 
-    <!-- Image Section -->
+      <!-- Image Section (Optional) -->
       <div class="text-center mt-3">
-        <img src="{{ url_for('static', filename='images/ad_dash.png') }}" alt="Admin Dashboard" class="img-fluid" style="max-width: 400px;">
+        <img
+          src="{{ url_for('static', filename='images/ad_dash.png') }}"
+          alt="Admin Dashboard"
+          class="img-fluid"
+          style="max-width: 400px"
+        />
       </div>
 
-   </div>
+      <!-- Additional Dashboard Content or Charts can go here -->
+    </div>
 
-  
-
-    <script>
-      fetch("{{ url_for('admin.admin_summary') }}")
-        .then((response) => response.json())
-        .then((data) => {
-          new Chart(document.getElementById("subjectChart"), {
-            type: "bar",
-            data: {
-              labels: data.subject_labels,
-              datasets: [
-                {
-                  label: "Subjects & Chapters",
-                  data: data.subject_counts,
-                  backgroundColor: "rgba(75, 192, 192, 0.6)",
-                  borderColor: "rgba(75, 192, 192, 1)",
-                  borderWidth: 1,
-                },
-              ],
-            },
-          });
-
-          new Chart(document.getElementById("quizChart"), {
-            type: "pie",
-            data: {
-              labels: data.quiz_labels,
-              datasets: [
-                {
-                  label: "Quizzes",
-                  data: data.quiz_counts,
-                  backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56"],
-                },
-              ],
-            },
-          });
-        });
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

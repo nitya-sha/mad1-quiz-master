@@ -13,23 +13,22 @@
     <div class="container mt-4">
       <h2 class="mb-4 text-center">Manage Chapters</h2>
 
-      <!-- Add chapter Button -->
+      <!-- Add Chapter Button -->
       <a
         href="{{ url_for('admin.create_chapter') }}"
         class="btn btn-success mb-4"
       >
-        <i class="fas fa-plus"></i>+ Add New Chapter
+        <i class="fas fa-plus"></i> + Add New Chapter
       </a>
 
-      <!-- chapters List -->
-      <div class="row">
+      <!-- Chapters List -->
+      <div class="row mt-3">
         {% for chapter in chapters %}
         <div class="col-md-4 mb-4">
-          <div class="card shadow-sm">
+          <div class="card shadow border-0">
             <div class="card-body">
-              <h5 class="card-title">{{ chapter.name }}</h5>
-              <p class="card-text">{{ chapter.description }}</p>
-
+              <h5 class="card-title fw-bold">{{ chapter.name }}</h5>
+              <p class="card-text text-muted">{{ chapter.description }}</p>
               {% with edit_url=url_for('admin.edit_chapter',
               chapter_id=chapter.chapter_id),
               delete_url=url_for('admin.delete_chapter',
@@ -43,23 +42,37 @@
         {% endfor %}
       </div>
 
-      <!-- Edit/Create Chapter Form -->
+      <!-- Create/Edit Chapter Form (Styled Like Subject Form) -->
       {% if form_action %}
       <h4 class="my-4">{{ form_title }}</h4>
       <form method="POST" action="{{ form_action }}">
-        {{ form.hidden_tag() }}
-        <!-- CSRF Token -->
-
         <div class="mb-3">
-          {{ form.name.label(class="form-label") }} {{
-          form.name(class="form-control") }}
+          <label for="name" class="form-label">Chapter Name</label>
+          <input
+            type="text"
+            class="formm_control"
+            id="name"
+            name="name"
+            value="{{ chapter.name if chapter else ''}}"
+            required
+          />
         </div>
 
+        <!-- Chapter Description -->
         <div class="mb-3">
-          {{ form.description.label(class="form-label") }} {{
-          form.description(class="form-control") }}
+          <label for="description" class="form-label">Description</label>
+          <textarea
+            class="form-control"
+            id="description"
+            name="description"
+            rows="3"
+            required
+          >
+{{ chapter.description if chapter else '' }}</textarea
+          >
         </div>
 
+        <!-- Submit Button -->
         <button type="submit" class="btn btn-primary">
           {{ submit_button_text }}
         </button>
