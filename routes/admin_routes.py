@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify
 from flask_login import login_required, current_user
 from models import db, User, Subject, Chapter, Quiz, Question
+from datetime import datetime
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -130,20 +131,24 @@ def create_chapter():
 @login_required
 def edit_chapter(chapter_id):
     chapter = Chapter.query.get_or_404(chapter_id)
+    subjects = Subject.query.all()
+
     if request.method == 'POST':
         chapter.name = request.form.get('name')
         chapter.description = request.form.get('description')
         db.session.commit()
         flash('Chapter updated successfully!', 'success')
         return redirect(url_for('admin.view_chapters', subject_id=chapter.subject_id))
-    
+
     return render_template(
         'chapter_form.html',
-        form_action=url_for('admin.edit_chapter', chapter_id=chapter.id),
+        form_action=url_for('admin.edit_chapter', chapter_id=chapter.chapter_id),
         form_title="Edit Chapter",
         submit_button_text="Update",
-        chapter=chapter
+        chapter=chapter,
+        subjects=subjects
     )
+
     
 @admin_bp.route('/chapter/delete/<int:chapter_id>', methods=['POST'])
 @login_required
@@ -169,7 +174,7 @@ def view_quizzes(chapter_id):
         return redirect(url_for('admin.view_chapters'))
 
     quizzes = Quiz.query.filter_by(chapter_id=chapter_id).all()
-    return render_template('quizzes.html', chapter=chapter, quizzes=quizzes)
+    return render_template('quiz.html', chapter=chapter, quizzes=quizzes)
 
 
 
@@ -180,19 +185,48 @@ def all_quizzes():
     quizzes = Quiz.query.all()  # Or filter as needed
     return render_template('quiz.html', quizzes=quizzes)
 
-@admin_bp.route('/quiz/create', methods=['POST'])
+@admin_bp.route('/admin/quiz/<int:quiz_id>/questions')
 @login_required
-def create_quiz():
-    chapter_id = request.form.get('chapter_id')
-    date = request.form.get('date')
-    time_duration = request.form.get('time_duration')
-    remarks = request.form.get('remarks')
-    if chapter_id:
-        new_quiz = Quiz(chapter_id=chapter_id, date=date, time_duration=time_duration, remarks=remarks)
+def view_quiz(quiz_id):
+    quiz = Quiz.query.get_or_404(quiz_id)
+    chapter = quiz.chapter  # Get the chapter related to the quiz
+    questions = Question.query.filter_by(quiz_id=quiz_id).all()
+    return render_template('quiz.html', quiz=quiz, questions=questions,chapter=chapter)
+
+@admin_bp.route('/admin/quiz/create/<int:chapter_id>', methods=['GET', 'POST'])
+@login_required
+def create_quiz(chapter_id):
+    if not current_user.is_admin:
+        flash("Access denied!", "danger")
+        return redirect(url_for('index'))
+    
+    chapter = Chapter.query.get_or_404(chapter_id)
+    if request.method == 'POST':
+        # Handle the form submission and save the quiz
+        quiz_name = request.form.get('name')
+        quiz_date = request.form.get('date')
+        quiz_duration = request.form.get('duration')
+        quiz_remarks = request.form.get('remarks')
+        
+        quiz_date_obj = datetime.strptime(quiz_date, '%Y-%m-%d').date()
+        
+        new_quiz = Quiz(
+            name=quiz_name,
+            chapter_id=chapter_id,
+            date_of_quiz=quiz_date_obj,
+            time_duration=quiz_duration,
+            remarks=quiz_remarks
+        )
         db.session.add(new_quiz)
         db.session.commit()
         flash('Quiz created successfully!', 'success')
-    return redirect(url_for('admin.admin_dashboard'))
+        return redirect(url_for('admin.view_quiz', quiz_id=new_quiz.quiz_id))
+    
+    return render_template('quiz_form.html', form_action=url_for('admin.create_quiz', chapter_id=chapter_id), 
+                           form_title="Create New Quiz", 
+                           submit_button_text="Create Quiz", 
+                           chapter=chapter)
+
 
 @admin_bp.route('/quiz/edit/<int:quiz_id>', methods=['POST'])
 @login_required
@@ -210,16 +244,6 @@ def edit_quiz(quiz_id):
     flash('Quiz updated successfully!', 'success')
     return redirect(url_for('admin.admin_dashboard'))
 
-@admin_bp.route('/admin/quiz/<int:quiz_id>/questions')
-@login_required
-def view_quiz(quiz_id):
-    if not current_user.is_admin:
-        flash("Access denied!", "danger")
-        return redirect(url_for('index'))
-
-    quiz = Quiz.query.get_or_404(quiz_id)
-    questions = Question.query.filter_by(quiz_id=quiz_id).all()
-    return render_template('quiz_view.html', quiz=quiz, questions=questions)
 
 @admin_bp.route('/quiz/delete/<int:quiz_id>', methods=['POST'])
 @login_required

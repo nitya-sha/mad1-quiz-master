@@ -18,13 +18,15 @@
         <div class="mb-3">
           <label for="subject_id" class="form-label">Select Subject</label>
           <select class="form-select" id="subject_id" name="subject_id" required>
-            <option value="" disabled selected>Select a Subject</option>
+            <option value="" disabled>Select a Subject</option>
             {% for subject in subjects %}
-            <option value="{{ subject.subject_id }}" {% if chapter and chapter.subject_id ==subject.id %}selected{% endif %}>
+            <option value="{{ subject.subject_id }}" 
+              {% if chapter and chapter.subject_id == subject.subject_id %}selected{% endif %}>
               {{ subject.name }}
             </option>
             {% endfor %}
           </select>
+          
         </div>
 
         <!-- Chapter Name -->
