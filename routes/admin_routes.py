@@ -179,17 +179,17 @@ def view_quizzes(chapter_id):
 
 
 # CRUD for Quizzes
-@admin_bp.route('/quizzes', methods=['GET'])
-@login_required
-def all_quizzes():
-    quizzes = Quiz.query.all()  # Or filter as needed
-    return render_template('quiz.html', quizzes=quizzes)
+@admin_bp.route('/admin/quiz', methods=['GET', 'POST'])
+def all_quiz():
+    quiz = Quiz.query.all()  
+    return render_template('quiz.html', quiz=quiz)
+
 
 @admin_bp.route('/admin/quiz/<int:quiz_id>/questions')
 @login_required
 def view_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
-    chapter = quiz.chapter  # Get the chapter related to the quiz
+    chapter = quiz.chapter  
     questions = Question.query.filter_by(quiz_id=quiz_id).all()
     return render_template('quiz.html', quiz=quiz, questions=questions,chapter=chapter)
 
