@@ -100,6 +100,9 @@ def create_chapter():
         name = request.form.get('name')
         description = request.form.get('description')
         subject_id = request.form.get('subject_id')  
+        # Debugging: Print values received
+        print(f"Received: Name={name}, Description={description}, Subject ID={subject_id}")
+
         
         if not name or not description or not subject_id:
             flash('Please fill out all fields', 'danger')
@@ -111,7 +114,7 @@ def create_chapter():
         db.session.commit()
 
         flash('Chapter created successfully!', 'success')
-        return redirect(url_for('admin.chapters')) 
+        return redirect(url_for('admin.create_chapter')) 
 
     subjects = Subject.query.all()  # Get all subjects from the database
 
@@ -141,6 +144,34 @@ def edit_chapter(chapter_id):
         submit_button_text="Update",
         chapter=chapter
     )
+    
+@admin_bp.route('/chapter/delete/<int:chapter_id>', methods=['POST'])
+@login_required
+def delete_chapter(chapter_id):
+    chapter = Chapter.query.get(chapter_id)
+    
+    if not chapter:
+        flash('Chapter not found!', 'danger')
+        return redirect(url_for('admin.view_chapters'))  # Redirect to chapters list
+
+    db.session.delete(chapter)
+    db.session.commit()
+    flash('Chapter deleted successfully!', 'success')
+    
+    return redirect(url_for('admin.view_chapters'))
+
+@admin_bp.route('/chapter/<int:chapter_id>/quizzes', methods=['GET'])
+@login_required
+def view_quizzes(chapter_id):
+    chapter = Chapter.query.get(chapter_id)
+    if not chapter:
+        flash('Chapter not found!', 'danger')
+        return redirect(url_for('admin.view_chapters'))
+
+    quizzes = Quiz.query.filter_by(chapter_id=chapter_id).all()
+    return render_template('quizzes.html', chapter=chapter, quizzes=quizzes)
+
+
 
 # CRUD for Quizzes
 @admin_bp.route('/quizzes', methods=['GET'])
