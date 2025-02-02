@@ -252,11 +252,11 @@ def delete_question(question_id):
 
 # View all users
 
-@admin_bp.route('/users')
-@login_required
-def view_users():
-    users = User.query.all()
-    return render_template('users.html', users=users)
+@admin_bp.route("/admin/user/<int:user_id>")
+def view_user(user_id):
+    user = User.query.get_or_404(user_id)
+    return render_template("users.html", users=[user])
+
 
 @admin_bp.route('/delete_user/<int:user_id>', methods=['POST'])
 def delete_user(user_id):
@@ -286,12 +286,46 @@ def admin_summary():
         "quiz_counts": quiz_counts
     })
 
-@admin_bp.route('/admin/admin_search', methods=['GET', 'POST'])
+@admin_bp.route("/admin/search", methods=["GET"])
 def admin_search():
-    query = request.args.get('query')
+    query = request.args.get("query", "").strip()
+    results = []
+
     if query:
-        # Search for subjects containing the query in their name
-        results = Subject.query.filter(Subject.name.contains(query)).all()
-    else:
-        results = []
-    return render_template('admin_search.html', query=query, results=results)
+        subjects = Subject.query.filter(Subject.name.ilike(f"%{query}%")).all()
+        quizzes = Quiz.query.filter(Quiz.name.ilike(f"%{query}%")).all()
+        users = User.query.filter(User.username.ilike(f"%{query}%")).all()
+
+        # Add URLs dynamically
+        results = (
+            [
+                {
+                    "name": s.name,
+                    "description": s.description,
+                    "url": url_for("admin.view_chapters", subject_id=s.subject_id),
+                    "type": "Subject",
+                }
+                for s in subjects
+            ]
+            + [
+                {
+                    "name": q.name,
+                    "description": q.remarks,
+                    "url": url_for("admin.view_questions", quiz_id=q.quiz_id),
+                    "type": "Quiz",
+                }
+                for q in quizzes
+            ]
+            + [
+                {
+                    "name": u.username,
+                    "description": f"Full Name: {u.full_name}",
+                    "url": url_for("admin.view_user", user_id=u.user_id),
+                    "type": "User",
+                }
+                for u in users
+            ]
+        )
+
+    return render_template("admin_search.html", query=query, results=results)
+
