@@ -181,8 +181,8 @@ def view_quizzes(chapter_id):
 # CRUD for Quizzes
 @admin_bp.route('/admin/quiz', methods=['GET', 'POST'])
 def all_quiz():
-    quiz = Quiz.query.all()  
-    return render_template('quiz.html', quiz=quiz)
+    quizzes = Quiz.query.all()  
+    return render_template('quiz.html', quizzes=quizzes, chapter=None)
 
 
 @admin_bp.route('/admin/quiz/<int:quiz_id>/questions')
@@ -306,6 +306,11 @@ def delete_question(question_id):
     return redirect(url_for('admin.admin_dashboard'))
 
 # View all users
+@admin_bp.route("/admin/users")
+def list_users():
+    users = User.query.all()
+    return render_template("users.html", users=users)
+
 
 @admin_bp.route("/admin/user/<int:user_id>")
 def view_user(user_id):
@@ -366,7 +371,7 @@ def admin_search():
                 {
                     "name": q.name,
                     "description": q.remarks,
-                    "url": url_for("admin.view_questions", quiz_id=q.quiz_id),
+                    "url": url_for("admin.view_quiz", quiz_id=q.quiz_id),
                     "type": "Quiz",
                 }
                 for q in quizzes
