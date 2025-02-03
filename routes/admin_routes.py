@@ -336,7 +336,7 @@ def admin_summary():
     subject_counts = [len(subject.chapters) for subject in subjects]  # Assuming each subject has chapters
 
     # Adjust quiz attribute as needed (for example, if there's a title or name attribute)
-    quiz_labels = [str(quiz.date) for quiz in quizzes]  
+    quiz_labels = [str(quiz.date_of_quiz) for quiz in quizzes]  
     quiz_counts = [1 for _ in quizzes]
 
     return jsonify({
