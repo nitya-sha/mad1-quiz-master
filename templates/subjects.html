@@ -112,15 +112,13 @@
                 </tbody>
               </table>
 
-              <!-- Add Chapter Button for this Subject -->
               <a
                 href="{{ url_for('admin.create_chapter', subject_id=subject.subject_id) }}"
-                class="btn btn-primary btn-sm mb-2"
+                class="btn btn-primary btn-sm mb-3"
               >
                 + Chapter
               </a>
 
-              <!-- Edit/Delete Subject Buttons -->
               {% with edit_url=url_for('admin.edit_subject',
               subject_id=subject.subject_id),
               delete_url=url_for('admin.delete_subject',
