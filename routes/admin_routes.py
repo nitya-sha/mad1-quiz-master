@@ -283,57 +283,76 @@ def delete_quiz(quiz_id):
         db.session.delete(quiz)
         db.session.commit()
         flash('Quiz deleted successfully!', 'danger')
-    return redirect(url_for('admin.admin_dashboard'))
+    return redirect(url_for('admin.all_quiz'))
 
 # CRUD for Questions
 
-@admin_bp.route('/question/create', methods=['POST'])
+@admin_bp.route('/quiz/<int:quiz_id>/questions', methods=['GET'])
 @login_required
-def create_question():
-    quiz_id = request.form.get('quiz_id')
-    question_text = request.form.get('question_text')
-    option_a = request.form.get('option_a')
-    option_b = request.form.get('option_b')
-    option_c = request.form.get('option_c')
-    option_d = request.form.get('option_d')
-    correct_answer = request.form.get('correct_answer')
-    if quiz_id and question_text:
-        new_question = Question(
-            quiz_id=quiz_id,
-            question_text=question_text,
-            option_a=option_a,
-            option_b=option_b,
-            option_c=option_c,
-            option_d=option_d,
-            correct_answer=correct_answer
-        )
-        db.session.add(new_question)
-        db.session.commit()
-        flash('Question created successfully!', 'success')
-    return redirect(url_for('admin.admin_dashboard'))
+def view_questions(quiz_id):
+    quiz = Quiz.query.get_or_404(quiz_id)
+    questions = Question.query.filter_by(quiz_id=quiz_id).all()
+    return render_template('questions.html', quiz=quiz, questions=questions)
 
-@admin_bp.route('/question/edit/<int:question_id>', methods=['POST'])
+@admin_bp.route('/quiz/<int:quiz_id>/question/create', methods=['GET', 'POST'])
+@login_required
+def create_question(quiz_id):
+    quiz = Quiz.query.get_or_404(quiz_id)
+    if request.method == 'POST':
+        question_statement = request.form.get('question_statement')
+        option1 = request.form.get('option1')
+        option2 = request.form.get('option2')
+        option3 = request.form.get('option3')
+        option4 = request.form.get('option4')
+        correct_option = request.form.get('correct_option')
+        
+        if question_statement and correct_option:
+            new_question = Question(
+                quiz_id=quiz_id,
+                question_statement=question_statement,
+                option1=option1,
+                option2=option2,
+                option3=option3,
+                option4=option4,
+                correct_option=correct_option
+            )
+            db.session.add(new_question)
+            db.session.commit()
+            flash('Question created successfully!', 'success')
+            return redirect(url_for('admin.view_questions', quiz_id=quiz_id))
+    
+    return render_template('question_form.html', quiz=quiz, question=None)
+
+@admin_bp.route('/question/<int:question_id>/edit', methods=['GET', 'POST'])
 @login_required
 def edit_question(question_id):
     question = Question.query.get_or_404(question_id)
-    question.question_text = request.form.get('question_text')
-    question.option_a = request.form.get('option_a')
-    question.option_b = request.form.get('option_b')
-    question.option_c = request.form.get('option_c')
-    question.option_d = request.form.get('option_d')
-    question.correct_answer = request.form.get('correct_answer')
-    db.session.commit()
-    flash('Question updated successfully!', 'success')
-    return redirect(url_for('admin.admin_dashboard'))
+    quiz = question.quiz  # Get the associated quiz
+    
+    if request.method == 'POST':
+        question.question_statement = request.form.get('question_statement')
+        question.option1 = request.form.get('option1')
+        question.option2 = request.form.get('option2')
+        question.option3 = request.form.get('option3')
+        question.option4 = request.form.get('option4')
+        question.correct_option = request.form.get('correct_option')
+        
+        db.session.commit()
+        flash('Question updated successfully!', 'success')
+        return redirect(url_for('admin.view_questions', quiz_id=quiz.quiz_id))
+    
+    return render_template('question_form.html', quiz=quiz, question=question)
 
-@admin_bp.route('/question/delete/<int:question_id>', methods=['POST'])
+@admin_bp.route('/question/<int:question_id>/delete', methods=['POST'])
 @login_required
 def delete_question(question_id):
     question = Question.query.get_or_404(question_id)
+    quiz_id = question.quiz_id
     db.session.delete(question)
     db.session.commit()
     flash('Question deleted successfully!', 'danger')
-    return redirect(url_for('admin.admin_dashboard'))
+    return redirect(url_for('admin.view_questions', quiz_id=quiz_id))
+
 
 # View all users
 @admin_bp.route("/admin/users")
@@ -401,7 +420,7 @@ def admin_search():
                 {
                     "name": q.name,
                     "description": q.remarks,
-                    "url": url_for("admin.view_quiz", quiz_id=q.quiz_id),
+                    "url": url_for("admin.view_quizzes", chapter_id=q.chapter_id),
                     "type": "Quiz",
                 }
                 for q in quizzes
