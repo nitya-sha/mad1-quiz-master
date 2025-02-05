@@ -86,10 +86,11 @@
                             <td>{{ quiz.name }}</td>
                             <td>
                               <a
-                                href="{{ url_for('admin.view_quiz', quiz_id=quiz.quiz_id) }}"
+                                href="{{ url_for('admin.view_quizzes', chapter_id=chapter.chapter_id) }}"
                                 class="btn btn-primary btn-sm"
-                                >View Quiz</a
                               >
+                                View Quiz
+                              </a>
                               <a
                                 href="{{ url_for('admin.edit_quiz', quiz_id=quiz.quiz_id) }}"
                                 class="btn btn-warning btn-sm"

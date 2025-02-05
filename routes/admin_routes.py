@@ -192,14 +192,6 @@ def all_quiz():
     return render_template('quiz.html', quizzes=quizzes, chapter=None)
 
 
-@admin_bp.route('/admin/quiz/<int:quiz_id>/questions')
-@login_required
-def view_quiz(quiz_id):
-    quiz = Quiz.query.get_or_404(quiz_id)
-    chapter = quiz.chapter  
-    questions = Question.query.filter_by(quiz_id=quiz_id).all()
-    return render_template('quiz.html', quiz=quiz, questions=questions,chapter=chapter)
-
 @admin_bp.route('/admin/quiz/create/<int:chapter_id>', methods=['GET', 'POST'])
 @login_required
 def create_quiz(chapter_id):
