@@ -19,15 +19,19 @@
         endif %}
       </h2>
 
-      <!-- Show "Add Quiz" button only if viewing a specific chapter -->
-      {% if chapter %}
-      <a
-        href="{{ url_for('admin.create_quiz', chapter_id=chapter.chapter_id) }}"
-        class="btn btn-success mb-4"
-      >
-        + Add Quiz
-      </a>
-      {% endif %}
+      <div class="d-flex justify-content-between">
+        {% if chapter %}
+        <a
+          href="{{ url_for('admin.create_quiz', chapter_id=chapter.chapter_id) }}"
+          class="btn btn-primary"
+          >+ Add Quiz</a
+        >
+        {% else %}
+        <a href="{{ url_for('admin.create_quiz') }}" class="btn btn-primary"
+          >+ Add Quiz</a
+        >
+        {% endif %}
+      </div>
 
       <!-- List of Quizzes -->
       <div class="list-group">
@@ -75,7 +79,18 @@
           {% if chapter %} No quizzes available for this chapter yet. {% else %}
           No quizzes available in the database. {% endif %}
         </p>
-        {% endif %}
+
+        <!-- Show the Add Quiz button if no quizzes are available -->
+        {% if chapter %}
+        <div class="text-center mt-3">
+          <a
+            href="{{ url_for('admin.create_quiz', chapter_id=chapter.chapter_id) }}"
+            class="btn btn-success"
+          >
+            + Add Quiz
+          </a>
+        </div>
+        {% endif %} {% endif %}
       </div>
     </div>
 

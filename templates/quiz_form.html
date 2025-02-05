@@ -13,70 +13,58 @@
     <div class="container mt-4">
       <h2 class="mb-4 text-center">{{ form_title }}</h2>
 
-      <form method="POST" action="{{ form_action }}">
-        <!-- Quiz Name -->
+      <form action="{{ url_for('admin.create_quiz') }}" method="POST">
         <div class="mb-3">
           <label for="name" class="form-label">Quiz Name</label>
           <input
             type="text"
-            class="form-control"
             id="name"
             name="name"
-            value="{{ quiz.name if quiz else '' }}"
+            class="form-control"
             required
           />
         </div>
-
-        <!-- Date of Quiz -->
         <div class="mb-3">
-          <label for="date" class="form-label">Date of Quiz</label>
+          <label for="date" class="form-label">Quiz Date</label>
           <input
             type="date"
-            class="form-control"
             id="date"
             name="date"
-            value="{{ quiz.date_of_quiz if quiz else '' }}"
+            class="form-control"
             required
           />
         </div>
-
-        <!-- Time Duration -->
         <div class="mb-3">
-          <label for="duration" class="form-label">Time Duration (HH:MM)</label>
+          <label for="duration" class="form-label">Duration (minutes)</label>
           <input
-            type="text"
-            class="form-control"
+            type="number"
             id="duration"
             name="duration"
-            value="{{ quiz.time_duration if quiz else '' }}"
+            class="form-control"
             required
           />
         </div>
-
-        <!-- Remarks -->
         <div class="mb-3">
           <label for="remarks" class="form-label">Remarks</label>
-          <textarea class="form-control" id="remarks" name="remarks" rows="3">
-            {{ quiz.remarks if quiz else '' }}
-          </textarea>
+          <textarea id="remarks" name="remarks" class="form-control"></textarea>
         </div>
 
-        <!-- Subject and Chapter Association (hidden, but necessary) -->
-        {% if chapter %}
-        <input
-          type="hidden"
-          name="chapter_id"
-          value="{{ chapter.chapter_id }}"
-        />
-        {% else %}
-        <!-- If no chapter is associated, display a message or omit this field -->
-        <input type="hidden" name="chapter_id" value="none" />
-        {% endif %}
+        <div class="mb-3">
+          <label for="chapter_id" class="form-label">Select Chapter</label>
+          <select
+            class="form-control"
+            id="chapter_id"
+            name="chapter_id"
+            required
+          >
+            <option value="">-- Select Chapter --</option>
+            {% for chapter in chapters %}
+            <option value="{{ chapter.chapter_id }}">{{ chapter.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
 
-        <!-- Submit Button -->
-        <button type="submit" class="btn btn-primary">
-          {{ submit_button_text }}
-        </button>
+        <button type="submit" class="btn btn-primary">Create Quiz</button>
       </form>
     </div>
 

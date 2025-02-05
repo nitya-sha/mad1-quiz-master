@@ -108,10 +108,7 @@ def create_chapter():
         name = request.form.get('name')
         description = request.form.get('description')
         subject_id = request.form.get('subject_id')  
-        # Debugging: Print values received
-        print(f"Received: Name={name}, Description={description}, Subject ID={subject_id}")
-
-        
+          
         if not name or not description or not subject_id:
             flash('Please fill out all fields', 'danger')
             return redirect(url_for('admin.create_chapter'))
@@ -183,96 +180,57 @@ def view_quizzes(chapter_id):
     quizzes = Quiz.query.filter_by(chapter_id=chapter_id).all()
     return render_template('quiz.html', chapter=chapter, quizzes=quizzes)
 
-
-
-# CRUD for Quizzes
-@admin_bp.route('/admin/quiz', methods=['GET', 'POST'])
-def all_quiz():
-    quizzes = Quiz.query.all()  
-    return render_template('quiz.html', quizzes=quizzes, chapter=None)
-
-
-@admin_bp.route('/admin/quiz/create/<int:chapter_id>', methods=['GET', 'POST'])
+ #CRUD FOR QUIZ
+ 
+@admin_bp.route('/admin/quiz', methods=['GET'])
 @login_required
-def create_quiz(chapter_id):
-    if not current_user.is_admin:
-        flash("Access denied!", "danger")
-        return redirect(url_for('index'))
-    
-    chapter = Chapter.query.get_or_404(chapter_id)
+def all_quiz():
+    quizzes = Quiz.query.all()  # Fetch all quizzes
+    return render_template('quiz.html', quizzes=quizzes)
+
+@admin_bp.route('/quiz/create', methods=['GET', 'POST'])
+@login_required
+def create_quiz():
     if request.method == 'POST':
-        # Handle the form submission and save the quiz
-        quiz_name = request.form.get('name')
-        quiz_date = request.form.get('date')
-        quiz_duration = request.form.get('duration')
-        quiz_remarks = request.form.get('remarks')
+        name = request.form.get('name')
+        date_of_quiz = request.form.get('date')
+        time_duration = request.form.get('duration')
+        remarks = request.form.get('remarks')
+        chapter_id = request.form.get('chapter_id')
         
-        quiz_date_obj = datetime.strptime(quiz_date, '%Y-%m-%d').date()
-        
+        try:
+            date_of_quiz = datetime.strptime(date_of_quiz, '%Y-%m-%d').date()  # Convert string to date
+        except ValueError:
+            flash('Invalid date format, please use YYYY-MM-DD', 'danger')
+            return redirect(url_for('admin.create_quiz'))
+
+        if not name or not date_of_quiz or not time_duration or not chapter_id:
+            flash("Please fill out all required fields!", "danger")
+            return redirect(url_for('admin.create_quiz'))
+
+        # Create new quiz
         new_quiz = Quiz(
-            name=quiz_name,
-            chapter_id=chapter_id,
-            date_of_quiz=quiz_date_obj,
-            time_duration=quiz_duration,
-            remarks=quiz_remarks
+            name=name,
+            date_of_quiz=date_of_quiz,
+            time_duration=time_duration,
+            remarks=remarks,
+            chapter_id=chapter_id
         )
         db.session.add(new_quiz)
         db.session.commit()
-        flash('Quiz created successfully!', 'success')
-        return redirect(url_for('admin.view_quiz', quiz_id=new_quiz.quiz_id))
-    
-    return render_template('quiz_form.html', form_action=url_for('admin.create_quiz', chapter_id=chapter_id), 
-                           form_title="Create New Quiz", 
-                           submit_button_text="Create Quiz", 
-                           chapter=chapter)
 
-@admin_bp.route('/quiz/edit/<int:quiz_id>', methods=['GET', 'POST'])
-@login_required
-def edit_quiz(quiz_id):
-    quiz = Quiz.query.get_or_404(quiz_id)
-    
-    # Fetch the chapter associated with this quiz (if any)
-    chapter = quiz.chapter if quiz.chapter else None
+        flash("Quiz created successfully!", "success")
+        return redirect(url_for('admin.create_quiz'))  # You can change this to `all_quiz` if needed
 
-    if not current_user.is_admin:
-        flash("Access denied. Admins only.", "danger")
-        return redirect(url_for('auth.login'))
+    # Fetch all chapters to populate dropdown
+    chapters = Chapter.query.all()
 
-    if request.method == 'POST':
-        quiz_name = request.form.get('name')
-        quiz_date = request.form.get('date')
-        quiz_duration = request.form.get('duration')
-        quiz_remarks = request.form.get('remarks')
-
-        # Convert the submitted date string to a date object
-        quiz_date_obj = datetime.strptime(quiz_date, '%Y-%m-%d').date()
-        
-        # Update the quiz attributes
-        quiz.name = quiz_name
-        quiz.date_of_quiz = quiz_date_obj
-        quiz.time_duration = quiz_duration
-        quiz.remarks = quiz_remarks
-
-        # Handle chapter assignment (if any)
-        chapter_id = request.form.get('chapter_id')
-        if chapter_id and chapter_id != "none":
-            chapter = Chapter.query.get_or_404(chapter_id)
-            quiz.chapter = chapter
-        
-        # Commit the changes
-        db.session.commit()
-        
-        flash('Quiz updated successfully!', 'success')
-        return redirect(url_for('admin.view_quiz', quiz_id=quiz.quiz_id))
-
-    # Pass the quiz and chapter to the template
     return render_template(
         'quiz_form.html',
-        form_action=url_for('admin.edit_quiz', quiz_id=quiz.quiz_id),
-        form_title="Edit Quiz",
-        submit_button_text="Update Quiz",
-        quiz=quiz,
-        chapter=chapter  # Pass the chapter (which could be None)
+        form_action=url_for('admin.create_quiz'),
+        form_title="Create New Quiz",
+        submit_button_text="Create",
+        chapters=chapters
     )
 
 @admin_bp.route('/quiz/delete/<int:quiz_id>', methods=['POST'])
@@ -284,6 +242,22 @@ def delete_quiz(quiz_id):
         db.session.commit()
         flash('Quiz deleted successfully!', 'danger')
     return redirect(url_for('admin.all_quiz'))
+
+@admin_bp.route('/quiz/edit/<int:quiz_id>', methods=['GET', 'POST'])
+def edit_quiz(quiz_id):
+    quiz = Quiz.query.get_or_404(quiz_id)
+
+    if request.method == 'POST':
+        quiz.name = request.form.get('name')
+        quiz.date_of_quiz = request.form.get('date_of_quiz')
+        quiz.time_duration = request.form.get('time_duration')
+        quiz.remarks = request.form.get('remarks')
+        db.session.commit()
+        flash('Quiz updated successfully!', 'success')
+        return redirect(url_for('admin.all_quiz'))  # Redirect to quiz list
+
+    return render_template('edit_quiz.html', quiz=quiz)
+
 
 # CRUD for Questions
 
