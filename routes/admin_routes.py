@@ -208,7 +208,6 @@ def create_quiz():
             flash("Please fill out all required fields!", "danger")
             return redirect(url_for('admin.create_quiz'))
 
-        # Create new quiz
         new_quiz = Quiz(
             name=name,
             date_of_quiz=date_of_quiz,
@@ -220,9 +219,9 @@ def create_quiz():
         db.session.commit()
 
         flash("Quiz created successfully!", "success")
-        return redirect(url_for('admin.create_quiz'))  # You can change this to `all_quiz` if needed
+        return redirect(url_for('admin.all_quiz'))  
 
-    # Fetch all chapters to populate dropdown
+
     chapters = Chapter.query.all()
 
     return render_template(
@@ -244,19 +243,47 @@ def delete_quiz(quiz_id):
     return redirect(url_for('admin.all_quiz'))
 
 @admin_bp.route('/quiz/edit/<int:quiz_id>', methods=['GET', 'POST'])
+@login_required
 def edit_quiz(quiz_id):
-    quiz = Quiz.query.get_or_404(quiz_id)
+    quiz = Quiz.query.get_or_404(quiz_id)  # Get the quiz to edit (not create new)
+    chapters = Chapter.query.all()  # Get all chapters for dropdown options
 
     if request.method == 'POST':
+        # Retrieve the updated form data
         quiz.name = request.form.get('name')
-        quiz.date_of_quiz = request.form.get('date_of_quiz')
-        quiz.time_duration = request.form.get('time_duration')
-        quiz.remarks = request.form.get('remarks')
-        db.session.commit()
-        flash('Quiz updated successfully!', 'success')
-        return redirect(url_for('admin.all_quiz'))  # Redirect to quiz list
+        date_of_quiz_str = request.form.get('date')  # Form field for date
+        time_duration = request.form.get('duration')
+        remarks = request.form.get('remarks')
+        chapter_id = request.form.get('chapter_id')
 
-    return render_template('edit_quiz.html', quiz=quiz)
+        # Convert the date string to a Python date object
+        try:
+            date_of_quiz = datetime.strptime(date_of_quiz_str, '%Y-%m-%d').date()
+        except ValueError:
+            flash('Invalid date format, please use YYYY-MM-DD', 'danger')
+            return redirect(url_for('admin.edit_quiz', quiz_id=quiz.quiz_id))
+
+        # Update the existing quiz object with the new data
+        quiz.date_of_quiz = date_of_quiz
+        quiz.time_duration = time_duration
+        quiz.remarks = remarks
+        quiz.chapter_id = chapter_id  # Ensure the quiz is linked to the correct chapter
+
+        # Commit the changes to the database
+        db.session.commit()
+
+        flash('Quiz updated successfully!', 'success')
+        return redirect(url_for('admin.all_quiz', chapter_id=quiz.chapter_id))  # Redirect to quizzes list
+
+    return render_template(
+        'quiz_form.html',
+        form_action=url_for('admin.edit_quiz', quiz_id=quiz.quiz_id),
+        form_title="Edit Quiz",
+        submit_button_text="Update",
+        quiz=quiz,  # Pass the existing quiz to pre-fill the form
+        chapters=chapters  # Pass chapters for dropdown options
+    )
+
 
 
 # CRUD for Questions

@@ -13,8 +13,8 @@
     <div class="container mt-4">
       <h2 class="mb-4 text-center">{{ form_title }}</h2>
 
-      <form action="{{ url_for('admin.create_quiz') }}" method="POST">
-        <div class="mb-3">
+      <form action="{{ form_action}}" method="POST">
+        <div class="form group">
           <label for="name" class="form-label">Quiz Name</label>
           <input
             type="text"
@@ -24,7 +24,7 @@
             required
           />
         </div>
-        <div class="mb-3">
+        <div class="form group">
           <label for="date" class="form-label">Quiz Date</label>
           <input
             type="date"
@@ -34,7 +34,7 @@
             required
           />
         </div>
-        <div class="mb-3">
+        <div class="form group">
           <label for="duration" class="form-label">Duration (minutes)</label>
           <input
             type="number"
@@ -44,12 +44,12 @@
             required
           />
         </div>
-        <div class="mb-3">
+        <div class="form group">
           <label for="remarks" class="form-label">Remarks</label>
           <textarea id="remarks" name="remarks" class="form-control"></textarea>
         </div>
 
-        <div class="mb-3">
+        <div class="form group">
           <label for="chapter_id" class="form-label">Select Chapter</label>
           <select
             class="form-control"
