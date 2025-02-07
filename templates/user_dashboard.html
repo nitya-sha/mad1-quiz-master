@@ -4,32 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>User Dashboard</title>
-    <style>
-        .dashboard {
-            padding: 20px;
-            background-color: rgba(255, 255, 255, 0.8); /* Semi-transparent white overlay */
-            border-radius: 12px;
-            box-shadow: 0 4px 8px rgba(114, 56, 56, 0.1);
-            background-image:  url("/static/images/bg.jpg");
-            background-size: cover; /* Cover the entire background */
-            background-position: center; /* Center the image */
-            background-repeat: no-repeat; /* Prevent image from repeating */
-            height: 100vh; /* Full viewport height */
-        }
-
-        /* Add more custom styles here as needed */
-    </style>
-    <!-- Bootstrap CSS -->
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
   </head>
   <body>
-    <!-- Header -->
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: #650ba5;">
-      <div class="container-fluid">
-        <a class="navbar-brand" href="#">QuizApp</a>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="#">Quiz Master</a>
         <button
           class="navbar-toggler"
           type="button"
@@ -39,68 +22,32 @@
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav me-auto">
+          <ul class="navbar-nav ms-auto">
             <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Quizzes</a></li>
             <li class="nav-item"><a class="nav-link" href="#">Scores</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Search</a></li>
             <li class="nav-item"><a class="nav-link" href="#">Summary</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Logout</a></li>
           </ul>
-          <form class="d-flex">
-            <input
-              class="form-control me-2"
-              type="search"
-              placeholder="Search quizzes"
-            />
-            <button class="btn btn-outline-success" type="submit">
-              Search
-            </button>
-          </form>
-          <a href="{{ url_for('auth.logout') }}"
-          class="btn btn-outline-danger ms-2">Logout</a>
         </div>
       </div>
     </nav>
 
-    <!-- Dashboard Content -->
-    <div class="dashboard">
-      <h2 class="text-center mb-4">Upcoming Quizzes</h2>
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-           
-            <tr>
-                      <th style="background-color: #b97ae6; color: white;">Quiz ID</th>
-                      <th style="background-color: #b97ae6; color: white;">Number of Questions</th>
-                      <th style="background-color: #b97ae6; color: white;">Date</th>
-                      <th style="background-color: #b97ae6; color: white;">Duration</th>
-                      <th style="background-color: #b97ae6; color: white;">Actions</th>          
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Q001</td>
-              <td>10</td>
-              <td>2025-01-10</td>
-              <td>60 mins</td>
-              <td>
-                <button class="btn btn-sm" style="background-color: #f7b34e; color: white;">View</button>
-                <button class="btn btn-sm" style="background-color: #75c75c; color: white;">Start</button>
-              </td>
-            </tr>
-            <tr>
-              <td>Q002</td>
-              <td>15</td>
-              <td>2025-01-15</td>
-              <td>45 mins</td>
-              <td>
-                <button class="btn btn-sm" style="background-color: #f7b34e; color: white;">View</button>
-                <button class="btn btn-sm" style="background-color: #75c75c; color: white;">Start</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="container mt-4 text-center">
+      <h2>Welcome, User!</h2>
+      <p>Explore quizzes, track your scores, and improve your knowledge.</p>
+    </div>
+    <!-- Image Section (Optional) -->
+    <div class="text-center mt-3">
+      <img
+        src="{{ url_for('static', filename='images/user.png') }}"
+        alt="User Dashboard"
+        class="img-fluid"
+        style="max-width: 400px"
+      />
     </div>
 
-    <!-- Bootstrap Bundle with Popper -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>
