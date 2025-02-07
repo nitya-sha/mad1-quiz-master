@@ -71,15 +71,26 @@ def view_chapters(subject_id):
     chapters = Chapter.query.filter_by(subject_id=subject_id).all()
     return render_template('chapters.html', subject=subject, chapters=chapters)
 
-
 @admin_bp.route('/subject/delete/<int:subject_id>', methods=['POST'])
 @login_required
 def delete_subject(subject_id):
     subject = Subject.query.get_or_404(subject_id)
-    if subject:
-        db.session.delete(subject)
-        db.session.commit()
-        flash('Subject deleted successfully!', 'danger')
+    
+    # Delete all related records before deleting the subject
+    chapters = Chapter.query.filter_by(subject_id=subject.subject_id).all()
+    for chapter in chapters:
+        quizzes = Quiz.query.filter_by(chapter_id=chapter.chapter_id).all()
+        for quiz in quizzes:
+            Question.query.filter_by(quiz_id=quiz.quiz_id).delete()  # Delete questions
+            #Score.query.filter_by(quiz_id=quiz.id).delete()  # Delete scores
+            db.session.delete(quiz)  # Delete quiz
+        
+        db.session.delete(chapter)  # Delete chapter
+    
+    db.session.delete(subject)  # Finally, delete the subject
+    db.session.commit()
+
+    flash('Subject deleted successfully!', 'success')
     return redirect(url_for('admin.subjects'))
 
 # CRUD for Chapters
@@ -149,22 +160,21 @@ def edit_chapter(chapter_id):
         chapter=chapter,
         subjects=subjects
     )
-
-    
-@admin_bp.route('/chapter/delete/<int:chapter_id>', methods=['POST'])
+@admin_bp.route('/delete_chapter/<int:chapter_id>', methods=['POST'])
 @login_required
 def delete_chapter(chapter_id):
-    chapter = Chapter.query.get(chapter_id)
-    
-    if not chapter:
-        flash('Chapter not found!', 'danger')
-        return redirect(url_for('admin.view_chapters'))  # Redirect to chapters list
+    chapter = Chapter.query.get_or_404(chapter_id)
 
+    # Delete associated quizzes before deleting the chapter
+    Quiz.query.filter_by(chapter_id=chapter_id).delete()
+
+    # Now delete the chapter
     db.session.delete(chapter)
     db.session.commit()
-    flash('Chapter deleted successfully!', 'success')
-    
+
+    flash('Chapter and its associated quizzes deleted successfully!', 'success')
     return redirect(url_for('admin.subjects'))
+
 
 @admin_bp.route('/chapter/<int:chapter_id>/quizzes', methods=['GET'])
 @login_required
