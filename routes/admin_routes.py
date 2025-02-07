@@ -117,7 +117,7 @@ def create_chapter():
         db.session.commit()
 
         flash('Chapter created successfully!', 'success')
-        return redirect(url_for('admin.create_chapter')) 
+        return redirect(url_for('admin.subjects')) 
 
     subjects = Subject.query.all()  
     return render_template(
@@ -139,7 +139,7 @@ def edit_chapter(chapter_id):
         chapter.description = request.form.get('description')
         db.session.commit()
         flash('Chapter updated successfully!', 'success')
-        return redirect(url_for('admin.view_chapters', subject_id=chapter.subject_id))
+        return redirect(url_for('admin.subjects', subject_id=chapter.subject_id))
 
     return render_template(
         'chapter_form.html',
@@ -164,7 +164,7 @@ def delete_chapter(chapter_id):
     db.session.commit()
     flash('Chapter deleted successfully!', 'success')
     
-    return redirect(url_for('admin.view_chapters'))
+    return redirect(url_for('admin.subjects'))
 
 @admin_bp.route('/chapter/<int:chapter_id>/quizzes', methods=['GET'])
 @login_required
@@ -278,8 +278,6 @@ def edit_quiz(quiz_id):
         chapters=chapters 
     )
 
-
-
 # CRUD for Questions
 
 @admin_bp.route('/quiz/<int:quiz_id>/questions', methods=['GET'])
@@ -316,7 +314,7 @@ def create_question(quiz_id):
             flash('Question created successfully!', 'success')
             return redirect(url_for('admin.view_questions', quiz_id=quiz_id))
     
-    return render_template('question_form.html', quiz=quiz, question=None)
+    return render_template('subjects.html', quiz=quiz, question=None)
 
 @admin_bp.route('/question/<int:question_id>/edit', methods=['GET', 'POST'])
 @login_required
