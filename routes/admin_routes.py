@@ -42,8 +42,8 @@ def create_subject():
         form_action=url_for('admin.create_subject'),
         form_title="Create New Subject",
         submit_button_text="Create",
-        subject=None,               # No subject for creation
-        subjects=Subject.query.all()  # If needed, for example to show a list
+        subject=None,              
+        subjects=Subject.query.all() 
     )
 
 @admin_bp.route('/subject/edit/<int:subject_id>', methods=['GET', 'POST'])
@@ -57,7 +57,6 @@ def edit_subject(subject_id):
         flash('Subject updated successfully!', 'success')
         return redirect(url_for('admin.subjects'))
     
-    # Reuse the same form template and pass the subject to pre-populate fields
     return render_template(
         'subject_form.html',
         form_action=url_for('admin.edit_subject', subject_id=subject.subject_id),
@@ -113,7 +112,6 @@ def create_chapter():
             flash('Please fill out all fields', 'danger')
             return redirect(url_for('admin.create_chapter'))
 
-        # Create new chapter
         new_chapter = Chapter(name=name, description=description, subject_id=subject_id)
         db.session.add(new_chapter)
         db.session.commit()
@@ -121,8 +119,7 @@ def create_chapter():
         flash('Chapter created successfully!', 'success')
         return redirect(url_for('admin.create_chapter')) 
 
-    subjects = Subject.query.all()  # Get all subjects from the database
-
+    subjects = Subject.query.all()  
     return render_template(
         'chapter_form.html',
         form_action=url_for('admin.create_chapter'),
@@ -185,7 +182,7 @@ def view_quizzes(chapter_id):
 @admin_bp.route('/admin/quiz', methods=['GET'])
 @login_required
 def all_quiz():
-    quizzes = Quiz.query.all()  # Fetch all quizzes
+    quizzes = Quiz.query.all()  
     return render_template('quiz.html', quizzes=quizzes)
 
 @admin_bp.route('/quiz/create', methods=['GET', 'POST'])
@@ -245,43 +242,40 @@ def delete_quiz(quiz_id):
 @admin_bp.route('/quiz/edit/<int:quiz_id>', methods=['GET', 'POST'])
 @login_required
 def edit_quiz(quiz_id):
-    quiz = Quiz.query.get_or_404(quiz_id)  # Get the quiz to edit (not create new)
-    chapters = Chapter.query.all()  # Get all chapters for dropdown options
+    quiz = Quiz.query.get_or_404(quiz_id)  
+    chapters = Chapter.query.all()  
 
     if request.method == 'POST':
-        # Retrieve the updated form data
+      
         quiz.name = request.form.get('name')
-        date_of_quiz_str = request.form.get('date')  # Form field for date
+        date_of_quiz_str = request.form.get('date')  
         time_duration = request.form.get('duration')
         remarks = request.form.get('remarks')
         chapter_id = request.form.get('chapter_id')
-
-        # Convert the date string to a Python date object
+      
         try:
             date_of_quiz = datetime.strptime(date_of_quiz_str, '%Y-%m-%d').date()
         except ValueError:
             flash('Invalid date format, please use YYYY-MM-DD', 'danger')
             return redirect(url_for('admin.edit_quiz', quiz_id=quiz.quiz_id))
-
-        # Update the existing quiz object with the new data
+     
         quiz.date_of_quiz = date_of_quiz
         quiz.time_duration = time_duration
         quiz.remarks = remarks
-        quiz.chapter_id = chapter_id  # Ensure the quiz is linked to the correct chapter
+        quiz.chapter_id = chapter_id 
 
-        # Commit the changes to the database
         db.session.commit()
 
         flash('Quiz updated successfully!', 'success')
-        return redirect(url_for('admin.all_quiz', chapter_id=quiz.chapter_id))  # Redirect to quizzes list
+        return redirect(url_for('admin.all_quiz', chapter_id=quiz.chapter_id)) 
 
     return render_template(
         'quiz_form.html',
         form_action=url_for('admin.edit_quiz', quiz_id=quiz.quiz_id),
         form_title="Edit Quiz",
         submit_button_text="Update",
-        quiz=quiz,  # Pass the existing quiz to pre-fill the form
-        chapters=chapters  # Pass chapters for dropdown options
+        quiz=quiz,  
+        chapters=chapters 
     )
 
 
@@ -383,9 +377,8 @@ def admin_summary():
     quizzes = Quiz.query.all()
 
     subject_labels = [subject.name for subject in subjects]
-    subject_counts = [len(subject.chapters) for subject in subjects]  # Assuming each subject has chapters
-
-    # Adjust quiz attribute as needed (for example, if there's a title or name attribute)
+    subject_counts = [len(subject.chapters) for subject in subjects]  
+   
     quiz_labels = [str(quiz.date_of_quiz) for quiz in quizzes]  
     quiz_counts = [1 for _ in quizzes]
 
