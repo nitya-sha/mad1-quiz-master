@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Scores</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    {% include 'partials/navbar.html' %}
+
+    <div class="container mt-4">
+      <h2 class="text-center">Your Quiz Scores</h2>
+      <table class="table table-bordered mt-3">
+        <thead class="table-dark">
+          <tr>
+            <th>Quiz ID</th>
+            <th>Quiz Name</th>
+            <th>No. of Questions</th>
+            <th>Date Attempted</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for score in scores %}
+          <tr>
+            <td>{{ score.quiz.quiz_id }}</td>
+            <td>{{ score.quiz.name }}</td>
+            <td>{{ score.quiz.questions|length }}</td>
+            <td>{{ score.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ score.score }}/{{ score.quiz.questions|length }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
