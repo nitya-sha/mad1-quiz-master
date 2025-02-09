@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, request, jsonify
 from flask_login import login_required, current_user
-from models import db, User, Subject, Chapter, Quiz, Question
+from models import db, User, Subject, Chapter, Quiz, Question, Score
 from datetime import datetime
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
@@ -379,23 +379,34 @@ def delete_user(user_id):
         return jsonify({"success": True, "message": "User deleted"})
     return jsonify({"success": False, "message": "User not found"})
 
-@admin_bp.route('/admin_summary')
+@admin_bp.route('/summary')
+@login_required
 def admin_summary():
-    subjects = Subject.query.all()
-    quizzes = Quiz.query.all()
+    total_subjects = Subject.query.count()
+    total_quizzes = Quiz.query.count()
+    total_users = User.query.count()
 
-    subject_labels = [subject.name for subject in subjects]
-    subject_counts = [len(subject.chapters) for subject in subjects]  
-   
-    quiz_labels = [str(quiz.date_of_quiz) for quiz in quizzes]  
-    quiz_counts = [1 for _ in quizzes]
+    # Fetch last 5 quiz attempts
+    recent_scores = (
+        Score.query.order_by(Score.time_stamp_of_attempt.desc())
+        .limit(5)
+        .all()
+    )
 
-    return jsonify({
-        "subject_labels": subject_labels,
-        "subject_counts": subject_counts,
-        "quiz_labels": quiz_labels,
-        "quiz_counts": quiz_counts
-    })
+    # Lists for chart data
+    quiz_labels = [score.quiz.quiz_name for score in recent_scores]
+    quiz_scores = [score.total_score for score in recent_scores]
+
+    return render_template(
+        'admin_summary.html',
+        total_subjects=total_subjects,
+        total_quizzes=total_quizzes,
+        total_users=total_users,
+        recent_scores=recent_scores,
+        quiz_labels=quiz_labels,
+        quiz_scores=quiz_scores
+    )
+
 
 @admin_bp.route("/admin/search", methods=["GET"])
 def admin_search():

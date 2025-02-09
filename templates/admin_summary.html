@@ -1,42 +1,125 @@
-<!-- summary.html -->
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Summary - Admin Dashboard</title>
+    <title>Admin Summary</title>
     <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
     />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
-    <div class="container mt-5">
-      <h1>Admin Summary</h1>
-      <p>Welcome to the admin summary page.</p>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="#">Quiz Master - Admin</a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.admin_dashboard') }}"
+                >Home</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.subjects') }}"
+                >Subjects</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.all_quiz') }}"
+                >Quizzes</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.list_users') }}"
+                >Users</a
+              >
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link active"
+                href="{{ url_for('admin.admin_summary') }}"
+                >Summary</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('auth.logout') }}">Logout</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
 
-      <!-- You can add any statistics or data you want to display here -->
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title">Quiz Statistics</h5>
-          <p class="card-text">
-            Here, you can display quiz data such as number of quizzes, scores,
-            etc.
-          </p>
+    <!-- Admin Summary -->
+    <div class="container mt-4">
+      <h2 class="text-center">Admin Dashboard Summary</h2>
+
+      <div class="row mt-4">
+        <div class="col-md-4">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">Total Subjects</h5>
+              <p class="display-4">{{ total_subjects }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">Total Quizzes</h5>
+              <p class="display-4">{{ total_quizzes }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card text-center">
+            <div class="card-body">
+              <h5 class="card-title">Total Users</h5>
+              <p class="display-4">{{ total_users }}</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="card mt-4">
-        <div class="card-body">
-          <h5 class="card-title">User Statistics</h5>
-          <p class="card-text">
-            Display information about users here, such as active users, user
-            scores, etc.
-          </p>
-        </div>
+      <!-- Recent Quiz Attempts Chart -->
+      <div class="mt-5">
+        <h4 class="text-center">Recent Quiz Attempts</h4>
+        <canvas id="quizChart"></canvas>
       </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js Script -->
+    <script>
+      var ctx = document.getElementById('quizChart').getContext('2d');
+      var quizChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+              labels: {{ quiz_labels | tojson }},
+              datasets: [{
+                  label: 'Scores',
+                  data: {{ quiz_scores | tojson }},
+                  backgroundColor: 'rgba(54, 162, 235, 0.5)',
+                  borderColor: 'rgba(54, 162, 235, 1)',
+                  borderWidth: 1
+              }]
+          },
+          options: {
+              responsive: true,
+              scales: {
+                  y: { beginAtZero: true }
+              }
+          }
+      });
+    </script>
   </body>
 </html>
