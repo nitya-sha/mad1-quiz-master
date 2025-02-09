@@ -200,8 +200,8 @@ def all_quiz():
 def create_quiz():
     if request.method == 'POST':
         name = request.form.get('name')
-        date_of_quiz = request.form.get('date')
-        time_duration = request.form.get('duration')
+        date_of_quiz = request.form.get('date_of_quiz')
+        time_duration = request.form.get('time_duration')
         remarks = request.form.get('remarks')
         chapter_id = request.form.get('chapter_id')
         

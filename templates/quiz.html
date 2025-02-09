@@ -39,7 +39,8 @@
         <div class="list-group-item">
           <div><strong>{{ quiz.name }}</strong></div>
           <div><strong>Date:</strong> {{ quiz.date_of_quiz }}</div>
-          <div><strong>Duration:</strong> {{ quiz.time_duration }} minutes</div>
+          <div><strong>Duration:</strong> {{ quiz.time_duration }}</div>
+
           <div>
             <strong>Remarks:</strong> {{ quiz.remarks if quiz.remarks else 'No
             remarks available.' }}

@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
-from models import db,  Quiz, Score
+from models import db,  Quiz, Score, Subject
 
 user_bp = Blueprint('user', __name__)
 
@@ -58,3 +58,53 @@ def submit_quiz(quiz_id):
 def quiz_scores():
     scores = Score.query.filter_by(user_id=current_user.user_id).all()
     return render_template('quiz_scores.html', scores=scores)
+
+@user_bp.route('/search', methods=['GET'])
+@login_required
+def search():
+    query = request.args.get('query', '').strip()
+    filter_by = request.args.get('filter_by', 'quiz')
+    results = []
+
+    if query:
+        if filter_by == 'quiz':
+            results = Quiz.query.filter(Quiz.name.ilike(f"%{query}%")).all()
+        elif filter_by == 'subject':
+            results = Subject.query.filter(Subject.name.ilike(f"%{query}%")).all()
+        elif filter_by == 'date':
+            results = Quiz.query.filter(Quiz.date_of_quiz.ilike(f"%{query}%")).all()
+        elif filter_by == 'score':
+            results = Score.query.filter(Score.user_id == current_user.id, Score.total_score == query).all()
+
+    return render_template('user_dashboard.html', results=results, query=query)
+
+@user_bp.route('/summary')
+@login_required
+def user_summary():
+    # Fetch total quizzes attempted
+    total_attempts = Score.query.filter_by(user_id=current_user.user_id).count()
+
+    # Fetch last 5 quiz attempts
+    recent_scores = (
+        Score.query.filter_by(user_id=current_user.user_id)
+        .order_by(Score.time_stamp_of_attempt.desc())
+        .limit(5)
+        .all()
+    )
+
+    # Fetch average score
+    all_scores = [score.total_score for score in Score.query.filter_by(user_id=current_user.user_id).all()]
+    avg_score = sum(all_scores) / len(all_scores) if all_scores else 0
+
+    # Prepare data for charts (Pass as Python List)
+    quiz_labels = [score.quiz.quiz_name for score in recent_scores]
+    quiz_scores = [score.total_score for score in recent_scores]
+
+    return render_template(
+        'user_summary.html',
+        total_attempts=total_attempts,
+        recent_scores=recent_scores,
+        avg_score=round(avg_score, 2),
+        quiz_labels=quiz_labels,  
+        quiz_scores=quiz_scores,  
+    )
