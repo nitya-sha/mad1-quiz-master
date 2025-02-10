@@ -34,10 +34,10 @@
       var scoreChart = new Chart(ctx1, {
           type: "bar",
           data: {
-              labels: [{% for label in quiz_labels %}"{{ label }}",{% endfor %}],  // No JSON
+              labels: [{% for label in quiz_labels %}"{{ label }}",{% endfor %}],
               datasets: [{
                   label: "Quiz Scores",
-                  data: [{% for score in quiz_scores %}{{ score }},{% endfor %}],  // No JSON
+                  data: [{% for score in quiz_scores %}{{ score }},{% endfor %}],
                   backgroundColor: "rgba(54, 162, 235, 0.6)",
                   borderColor: "rgba(54, 162, 235, 1)",
                   borderWidth: 1
