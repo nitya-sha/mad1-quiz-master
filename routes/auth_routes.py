@@ -24,7 +24,7 @@ def ensure_admin():
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        print("Form submitted")  # Debugging line
+       
         username = request.form['username']
         password = request.form['password']
 

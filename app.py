@@ -65,7 +65,7 @@ def create_admin():
 # Home Route
 @app.route('/')
 def home():
-    return redirect(url_for('auth.login'))  # Redirect to login in auth_bp
+    return redirect(url_for('auth.login')) 
 
 if __name__ == '__main__':
     app.run(debug=True)
