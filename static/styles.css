@@ -108,66 +108,6 @@ header {
   border-radius: 8px;
 }
 
-.dashboard {
-  padding: 20px;
-  background-color: rgba(
-    255,
-    255,
-    255,
-    0.8
-  ); /* Semi-transparent white overlay */
-  border-radius: 12px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.quiz-list {
-  background-color: #ffffff;
-  border-radius: 12px;
-  overflow-x: auto;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
-  padding: 15px;
-}
-
-.quiz-list table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.quiz-list th {
-  background: linear-gradient(90deg, #2e3b2e, #6a7b6a);
-  color: white;
-  border-radius: 8px 8px 0 0;
-}
-
-.quiz-list td {
-  color: #8d7171;
-}
-
-.quiz-list .action-btns a {
-  padding: 10px 15px;
-  margin: 5px;
-  text-decoration: none;
-  color: white;
-  border-radius: 4px;
-  transition: background-color 0.3s ease;
-}
-
-.quiz-list .view-btn {
-  background-color: #4b5320;
-}
-
-.quiz-list .start-btn {
-  background-color: #ffd700;
-}
-
-.quiz-list .view-btn:hover {
-  background-color: #3b4129;
-}
-
-.quiz-list .start-btn:hover {
-  background-color: #e5a716;
-}
-
 .login-form {
   width: 100%;
   max-width: 400px;
