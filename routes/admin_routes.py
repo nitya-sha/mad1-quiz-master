@@ -258,13 +258,13 @@ def edit_quiz(quiz_id):
     if request.method == 'POST':
       
         quiz.name = request.form.get('name')
-        date_of_quiz_str = request.form.get('date')  
-        time_duration = request.form.get('duration')
+        date_of_quiz = request.form.get('date_of_quiz')  
+        time_duration = request.form.get('time_duration')
         remarks = request.form.get('remarks')
         chapter_id = request.form.get('chapter_id')
       
         try:
-            date_of_quiz = datetime.strptime(date_of_quiz_str, '%Y-%m-%d').date()
+            date_of_quiz = datetime.strptime(date_of_quiz, '%Y-%m-%d').date()
         except ValueError:
             flash('Invalid date format, please use YYYY-MM-DD', 'danger')
             return redirect(url_for('admin.edit_quiz', quiz_id=quiz.quiz_id))
