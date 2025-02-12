@@ -324,7 +324,7 @@ def create_question(quiz_id):
             flash('Question created successfully!', 'success')
             return redirect(url_for('admin.view_questions', quiz_id=quiz_id))
     
-    return render_template('questions.html', quiz=quiz, question=None)
+    return render_template('question_form.html', quiz=quiz, question=None)
 
 @admin_bp.route('/question/<int:question_id>/edit', methods=['GET', 'POST'])
 @login_required
