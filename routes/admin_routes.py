@@ -324,7 +324,7 @@ def create_question(quiz_id):
             flash('Question created successfully!', 'success')
             return redirect(url_for('admin.view_questions', quiz_id=quiz_id))
     
-    return render_template('subjects.html', quiz=quiz, question=None)
+    return render_template('questions.html', quiz=quiz, question=None)
 
 @admin_bp.route('/question/<int:question_id>/edit', methods=['GET', 'POST'])
 @login_required
@@ -376,8 +376,10 @@ def delete_user(user_id):
     if user:
         db.session.delete(user)
         db.session.commit()
-        return jsonify({"success": True, "message": "User deleted"})
-    return jsonify({"success": False, "message": "User not found"})
+        flash("User deleted successfully.", "success")
+
+    # Redirect back to the User Management page
+    return redirect(url_for('admin.list_users'))
 
 @admin_bp.route('/summary')
 @login_required
