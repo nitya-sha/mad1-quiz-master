@@ -75,19 +75,7 @@ def view_chapters(subject_id):
 @login_required
 def delete_subject(subject_id):
     subject = Subject.query.get_or_404(subject_id)
-    
-    # Delete all related records before deleting the subject
-    chapters = Chapter.query.filter_by(subject_id=subject.subject_id).all()
-    for chapter in chapters:
-        quizzes = Quiz.query.filter_by(chapter_id=chapter.chapter_id).all()
-        for quiz in quizzes:
-            Question.query.filter_by(quiz_id=quiz.quiz_id).delete()  # Delete questions
-            #Score.query.filter_by(quiz_id=quiz.id).delete()  # Delete scores
-            db.session.delete(quiz)  # Delete quiz
-        
-        db.session.delete(chapter)  # Delete chapter
-    
-    db.session.delete(subject)  # Finally, delete the subject
+    db.session.delete(subject) 
     db.session.commit()
 
     flash('Subject deleted successfully!', 'success')
@@ -164,14 +152,8 @@ def edit_chapter(chapter_id):
 @login_required
 def delete_chapter(chapter_id):
     chapter = Chapter.query.get_or_404(chapter_id)
-
-    # Delete associated quizzes before deleting the chapter
-    Quiz.query.filter_by(chapter_id=chapter_id).delete()
-
-    # Now delete the chapter
     db.session.delete(chapter)
     db.session.commit()
-
     flash('Chapter and its associated quizzes deleted successfully!', 'success')
     return redirect(url_for('admin.subjects'))
 

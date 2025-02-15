@@ -15,7 +15,7 @@ class User(UserMixin, db.Model):
     dob = db.Column(db.Date, nullable=False)
     is_admin = db.Column(db.Boolean, default=False)
     # Relationships
-    scores = db.relationship('Score', backref='user', lazy=True)
+    scores = db.relationship('Score', backref='user', lazy=True , cascade="all, delete" )
     
     def get_id(self):
         return str(self.user_id)
@@ -32,7 +32,7 @@ class Subject(db.Model):
     description = db.Column(db.Text, nullable=True)
 
     # Relationships
-    chapters = db.relationship('Chapter', backref='subject', lazy=True)
+    chapters = db.relationship('Chapter', backref='subject', lazy=True, cascade="all, delete")
 
     def __repr__(self):
         return f"<Subject {self.name}>"
@@ -47,7 +47,7 @@ class Chapter(db.Model):
     description = db.Column(db.Text, nullable=True)
 
     # Relationships
-    quizzes = db.relationship('Quiz', backref='chapter', lazy=True)
+    quizzes = db.relationship('Quiz', backref='chapter', lazy=True, cascade="all, delete")
 
     def __repr__(self):
         return f"<Chapter {self.name}>"
@@ -64,8 +64,8 @@ class Quiz(db.Model):
     remarks = db.Column(db.Text, nullable=True)
 
     # Relationships
-    questions = db.relationship('Question', backref='quiz', lazy=True)
-    scores = db.relationship('Score', backref='quiz', lazy=True)
+    questions = db.relationship('Question', backref='quiz', lazy=True, cascade="all, delete")
+    scores = db.relationship('Score', backref='quiz', lazy=True, cascade="all, delete")
 
     def __repr__(self):
         return f"<Quiz {self.quiz_id} for Chapter {self.chapter_id}>"
