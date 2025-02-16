@@ -46,9 +46,8 @@ def submit_quiz(quiz_id):
 
     for question in questions:
         selected_option = request.form.get(f'question_{question.question_id}')
-        if selected_option == question.correct_option:
+        if selected_option and selected_option.upper() == question.correct_option.upper():
             score += 1  
-
     # Store the result in the database
     new_score = Score(user_id=current_user.user_id, quiz_id=quiz_id, time_stamp_of_attempt=current_time, total_score=score)
     db.session.add(new_score)

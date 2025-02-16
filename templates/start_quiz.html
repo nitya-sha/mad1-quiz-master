@@ -34,8 +34,8 @@
               <input
                 class="form-check-input"
                 type="radio"
-                name="q{{ question.id }}"
-                value="{{ question.option1 }}"
+                name="question_{{ question.question_id }}"
+                value="A"
                 required
               />
               <label class="form-check-label">{{ question.option1 }}</label>
@@ -44,8 +44,8 @@
               <input
                 class="form-check-input"
                 type="radio"
-                name="q{{ question.id }}"
-                value="{{ question.option2 }}"
+                name="question_{{ question.question_id }}"
+                value="B"
                 required
               />
               <label class="form-check-label">{{ question.option2 }}</label>
@@ -54,8 +54,8 @@
               <input
                 class="form-check-input"
                 type="radio"
-                name="q{{ question.id }}"
-                value="{{ question.option3 }}"
+                name="question_{{ question.question_id }}"
+                value="C"
                 required
               />
               <label class="form-check-label">{{ question.option3 }}</label>
@@ -64,8 +64,8 @@
               <input
                 class="form-check-input"
                 type="radio"
-                name="q{{ question.id }}"
-                value="{{ question.option4 }}"
+                name="question_{{ question.question_id }}"
+                value="D"
                 required
               />
               <label class="form-check-label">{{ question.option4 }}</label>

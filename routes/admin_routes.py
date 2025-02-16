@@ -378,7 +378,7 @@ def admin_summary():
     )
 
     # Lists for chart data
-    quiz_labels = [score.quiz.quiz_name for score in recent_scores]
+    quiz_labels = [score.quiz.name for score in recent_scores]
     quiz_scores = [score.total_score for score in recent_scores]
 
     return render_template(
