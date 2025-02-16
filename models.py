@@ -95,6 +95,8 @@ class Score(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.user_id'), nullable=False)
     time_stamp_of_attempt = db.Column(db.DateTime, nullable=False)
     total_score = db.Column(db.Integer, nullable=False)
+    
+    #quiz = db.relationship('Quiz', backref='scores', lazy=True)
 
     def __repr__(self):
         return f"<Score {self.score_id} for User {self.user_id} in Quiz {self.quiz_id}>"
