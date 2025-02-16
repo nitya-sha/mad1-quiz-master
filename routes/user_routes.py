@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
 from models import db,  Quiz, Score, Subject
+from datetime import datetime
 
 user_bp = Blueprint('user', __name__)
 
@@ -41,25 +42,26 @@ def submit_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
     questions = quiz.questions  # Fetch all questions for this quiz
     score = 0  
+    current_time = datetime.now()
 
     for question in questions:
-        selected_option = request.form.get(f'question_{question.id}')
-        if selected_option == question.correct_answer:
+        selected_option = request.form.get(f'question_{question.question_id}')
+        if selected_option == question.correct_option:
             score += 1  
 
     # Store the result in the database
-    new_score = Score(user_id=current_user.user_id, quiz_id=quiz_id, score=score)
+    new_score = Score(user_id=current_user.user_id, quiz_id=quiz_id, time_stamp_of_attempt=current_time, total_score=score)
     db.session.add(new_score)
     db.session.commit()
 
     flash(f"Quiz completed! Your score: {score}/{len(questions)}", "success")
-    return redirect(url_for('quiz_scores'))
+    return redirect(url_for('user.quiz_scores'))
 
 @user_bp.route('/quiz_scores')
 @login_required
 def quiz_scores():
     scores = Score.query.filter_by(user_id=current_user.user_id).all()
-    return render_template('quiz_scores.html', scores=scores)
+    return render_template('quiz_scores.html', total_score=scores)
 
 @user_bp.route('/search', methods=['GET'])
 @login_required
@@ -99,7 +101,7 @@ def user_summary():
     avg_score = sum(all_scores) / len(all_scores) if all_scores else 0
 
     # Prepare data for charts (Pass as Python List)
-    quiz_labels = [score.quiz.quiz_name for score in recent_scores]
+    quiz_labels = [score.quiz.name for score in recent_scores]
     quiz_scores = [score.total_score for score in recent_scores]
 
     return render_template(
