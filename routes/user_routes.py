@@ -40,21 +40,55 @@ def start_quiz(quiz_id):
 @login_required
 def submit_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
-    questions = quiz.questions  # Fetch all questions for this quiz
+    questions = quiz.questions  
     score = 0  
     current_time = datetime.now()
+    feedback = []
 
     for question in questions:
         selected_option = request.form.get(f'question_{question.question_id}')
-        if selected_option and selected_option.upper() == question.correct_option.upper():
+        print(f"Question ID: {question.question_id}, Selected Option: {selected_option}, Correct Option: {question.correct_option}")
+
+        is_correct = selected_option and selected_option.upper() == question.correct_option.upper()
+        if is_correct:
             score += 1  
-    # Store the result in the database
+        feedback.append({
+            "question": question.question_statement,
+            "selected_option": selected_option,
+            "correct_option": question.correct_option,
+            "is_correct": is_correct
+        })
+   
     new_score = Score(user_id=current_user.user_id, quiz_id=quiz_id, time_stamp_of_attempt=current_time, total_score=score)
     db.session.add(new_score)
     db.session.commit()
+    
 
     flash(f"Quiz completed! Your score: {score}/{len(questions)}", "success")
-    return redirect(url_for('user.quiz_scores'))
+    return render_template('feedback.html', feedback=feedback, score=score, total_questions=len(questions))
+
+@user_bp.route('/quiz_feedback/<int:quiz_id>')
+@login_required
+def quiz_feedback(quiz_id):
+    quiz = Quiz.query.get_or_404(quiz_id)
+    questions = quiz.questions  
+    score = request.args.get('score', type=int)
+
+    feedback = []
+    for question in questions:
+       
+        selected_option = request.form.get(f'question_{question.question_id}')
+        is_correct = selected_option and selected_option.upper() == question.correct_option.upper()
+        feedback.append({
+            "question": question.question_statement,
+            "selected_option": selected_option,
+            "correct_option": question.correct_option,
+            "is_correct": is_correct
+        })
+
+    total_questions = len(questions)
+    return render_template('feedback.html', feedback=feedback, score=score, total_questions=total_questions)
+
 
 @user_bp.route('/quiz_scores')
 @login_required

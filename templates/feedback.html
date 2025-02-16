@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quiz Feedback</title>
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+    />
+  </head>
+  <body>
+    <div class="container mt-4">
+      <h2 class="text-center">Quiz Feedback</h2>
+      <p class="text-center">
+        You scored <strong>{{ score }}</strong> out of
+        <strong>{{ total_questions }}</strong>.
+      </p>
+
+      <div class="card mt-3">
+        <div class="card-body">
+          {% for item in feedback %}
+          <div class="mb-4 p-3 border rounded">
+            <h5>Question {{ loop.index }}</h5>
+            <p><strong>{{ item.question }}</strong></p>
+            <p>
+              Your Answer: {% if item.is_correct %}
+              <span class="text-success">{{ item.selected_option }}</span>
+              {% else %}
+              <span class="text-danger"
+                >{{ item.selected_option if item.selected_option else "No
+                Answer" }}</span
+              >
+              {% endif %}
+            </p>
+            <p>
+              Correct Answer:
+              <span class="text-primary">{{ item.correct_option }}</span>
+            </p>
+          </div>
+          <hr />
+          {% endfor %}
+        </div>
+      </div>
+
+      <a href="/user/user_dashboard" class="btn btn-primary mt-4"
+        >Back to Dashboard</a
+      >
+      <a href="/user/quiz_scores" class="btn btn-secondary mt-4"
+        >View All Scores</a
+      >
+    </div>
+  </body>
+</html>
