@@ -24,7 +24,9 @@ def quizzes():
 @login_required
 def view_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
-    return render_template('quiz_details.html', quiz=quiz)
+    chapter = quiz.chapter
+    subject = chapter.subject
+    return render_template('quiz_details.html', quiz=quiz , chapter=chapter , subject=subject)
 
 @user_bp.route('/quiz/start/<int:quiz_id>')
 @login_required

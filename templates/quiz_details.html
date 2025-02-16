@@ -10,16 +10,16 @@
     />
   </head>
   <body>
-    {% include 'partials/navbar.html' %}
+    {% include 'navbar.html' %}
 
     <div class="container mt-4">
       <h2 class="text-center">{{ quiz.quiz_name }}</h2>
       <ul class="list-group">
         <li class="list-group-item">
-          <strong>Subject:</strong> {{ quiz.chapter.subject.subject_name }}
+          <strong>Subject:</strong> {{ quiz.chapter.subject.name }}
         </li>
         <li class="list-group-item">
-          <strong>Chapter:</strong> {{ quiz.chapter.chapter_name }}
+          <strong>Chapter:</strong> {{ quiz.chapter.name }}
         </li>
         <li class="list-group-item">
           <strong>No. of Questions:</strong> {{ quiz.questions|length }}
