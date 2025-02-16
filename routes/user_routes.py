@@ -111,7 +111,7 @@ def search():
         elif filter_by == 'date':
             results = Quiz.query.filter(Quiz.date_of_quiz.ilike(f"%{query}%")).all()
         elif filter_by == 'score':
-            results = Score.query.filter(Score.user_id == current_user.id, Score.total_score == query).all()
+            results = Score.query.filter(Score.user_id == current_user.user_id, Score.total_score == query).all()
 
     return render_template('user_dashboard.html', results=results, query=query)
 
