@@ -118,10 +118,12 @@ def search():
 @user_bp.route('/summary')
 @login_required
 def user_summary():
-    # Fetch total quizzes attempted
+    """Fetch user's quiz performance summary and recent attempts."""
+
+    # Count how many quizzes the user has attempted
     total_attempts = Score.query.filter_by(user_id=current_user.user_id).count()
 
-    # Fetch last 5 quiz attempts
+    # Retrieve the most recent 5 quiz scores, sorted by latest attempt
     recent_scores = (
         Score.query.filter_by(user_id=current_user.user_id)
         .order_by(Score.time_stamp_of_attempt.desc())
@@ -129,19 +131,22 @@ def user_summary():
         .all()
     )
 
-    # Fetch average score
+    # Compute the overall average score for the user
     all_scores = [score.total_score for score in Score.query.filter_by(user_id=current_user.user_id).all()]
-    avg_score = sum(all_scores) / len(all_scores) if all_scores else 0
+    avg_score = round(sum(all_scores) / len(all_scores), 2) if all_scores else 0
 
-    # Prepare data for charts (Pass as Python List)
+    # Process data for visualization
     quiz_labels = [score.quiz.name for score in recent_scores]
     quiz_scores = [score.total_score for score in recent_scores]
+    
+    print("Quiz Labels:", quiz_labels)
+    print("Quiz Scores:", quiz_scores)
 
     return render_template(
         'user_summary.html',
         total_attempts=total_attempts,
-        recent_scores=recent_scores,
-        avg_score=round(avg_score, 2),
+        avg_score=avg_score,
         quiz_labels=quiz_labels,  
         quiz_scores=quiz_scores,  
     )
+
