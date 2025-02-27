@@ -145,8 +145,6 @@ def user_summary():
     quiz_labels = [score.quiz.name for score in recent_scores]
     quiz_scores = [score.total_score for score in recent_scores]
     
-    print("Quiz Labels:", quiz_labels)
-    print("Quiz Scores:", quiz_scores)
 
     return render_template(
         'user_summary.html',

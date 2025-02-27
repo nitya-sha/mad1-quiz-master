@@ -24,6 +24,3 @@ logs/
 # OS-specific
 .DS_Store
 Thumbs.db
-
-# Ignore migrations folder
-migrations/
