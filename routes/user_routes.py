@@ -19,7 +19,8 @@ def user_dashboard():
 @login_required
 def quizzes():
     quizzes = Quiz.query.all()  
-    return render_template('quizzes.html', quizzes=quizzes, current_user=current_user)
+    today = datetime.today().date()
+    return render_template('quizzes.html', quizzes=quizzes, current_user=current_user, current_date=today)
 
 @user_bp.route('/quiz/<int:quiz_id>')
 @login_required
@@ -34,7 +35,13 @@ def view_quiz(quiz_id):
 def start_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
     questions = quiz.questions 
-    return render_template('start_quiz.html', quiz=quiz, questions=questions)
+    today = datetime.today().date()
+    
+    if quiz.date_of_quiz > today:
+        flash(" This quiz is not available yet. Please check the scheduled date.", "warning")
+        return redirect(url_for("user.quizzes"))
+    
+    return render_template('start_quiz.html', quiz=quiz, questions=questions, current_date=today)
 
 @user_bp.route('/submit_quiz/<int:quiz_id>', methods=['POST'])
 @login_required
