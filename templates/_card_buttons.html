@@ -11,11 +11,12 @@
   </a>
   {% endif %}
 
-  <!-- Delete Form (POST request) -->
+  <!-- Delete Form  -->
+  {% set item_name = item.name if item is defined else 'this item' %}
   <form
     action="{{ delete_url }}"
     method="POST"
-    onsubmit="return confirm('Are you sure you want to delete {{ item.name if item is defined else 'this item' }}?');"
+    onsubmit="return confirm('Are you sure you want to delete {{ item_name }}?');"
   >
     <button type="submit" class="btn btn-danger btn-sm">
       <i class="fas fa-trash"></i> Delete

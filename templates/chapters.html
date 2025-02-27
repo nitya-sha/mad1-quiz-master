@@ -14,7 +14,6 @@
     <div class="container mt-4">
       <h2 class="mb-4 text-center">Manage Chapters</h2>
 
-      <!-- Add Chapter Button -->
       <a
         href="{{ url_for('admin.create_chapter') }}"
         class="btn btn-success mb-4"
@@ -43,7 +42,7 @@
         {% endfor %}
       </div>
 
-      <!-- Create/Edit Chapter Form (Styled Like Subject Form) -->
+      <!-- Create/Edit Chapter Form  -->
       {% if form_action %}
       <h4 class="my-4">{{ form_title }}</h4>
       <form method="POST" action="{{ form_action }}">
@@ -59,7 +58,6 @@
           />
         </div>
 
-        <!-- Chapter Description -->
         <div class="mb-3">
           <label for="description" class="form-label">Description</label>
           <textarea
@@ -73,7 +71,6 @@
           >
         </div>
 
-        <!-- Submit Button -->
         <button type="submit" class="btn btn-primary">
           {{ submit_button_text }}
         </button>
