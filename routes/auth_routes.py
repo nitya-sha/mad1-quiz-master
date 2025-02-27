@@ -36,10 +36,10 @@ def login():
 
             if user.is_admin:
                 flash("Admin login successful!", "success")
-                return redirect(url_for('admin.admin_dashboard'))  # Redirect to admin dashboard
+                return redirect(url_for('admin.admin_dashboard'))  
             
             flash("Login successful!", "success")
-            return redirect(url_for('user.user_dashboard'))  # Redirect to user dashboard
+            return redirect(url_for('user.user_dashboard'))  
 
         flash("Invalid credentials. Please try again.", "danger")
 
@@ -84,5 +84,4 @@ def register():
 @login_required
 def logout():
     logout_user()
-    flash("You have been logged out.", "info")
     return redirect(url_for('auth.login'))

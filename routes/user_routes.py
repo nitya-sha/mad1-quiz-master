@@ -10,7 +10,6 @@ user_bp = Blueprint('user', __name__)
 def user_dashboard():
    
     if current_user.is_admin:
-        flash("Access denied. Users only.", "danger")
         return redirect(url_for('auth.login'))  
 
     return render_template('user_dashboard.html')

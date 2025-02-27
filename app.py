@@ -35,7 +35,6 @@ def load_user(user_id):
 
 with app.app_context():
     db.create_all()
-    print("✅ Database and tables created successfully.")
 
 def create_admin_user():
     admin_username = os.getenv('ADMIN_USERNAME')

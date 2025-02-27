@@ -9,7 +9,6 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 @login_required
 def admin_dashboard():
     if not current_user.is_admin:
-        flash("Access denied. Admins only.", "danger")
         return redirect(url_for('auth.login'))  
     return render_template('admin_dashboard.html')
 
@@ -36,7 +35,7 @@ def create_subject():
         flash('Subject created successfully!', 'success')
         return redirect(url_for('admin.subjects'))
     
-    # Render a form template that can be reused for add/edit
+    # Rendering  a form template that can be reused for add or edit
     return render_template(
         'subject_form.html',
         form_action=url_for('admin.create_subject'),
