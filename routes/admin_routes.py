@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
 from models import db, User, Subject, Chapter, Quiz, Question, Score
 from datetime import datetime
+from sqlalchemy.sql import func
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -368,28 +369,39 @@ def admin_summary():
     total_subjects = Subject.query.count()
     total_quizzes = Quiz.query.count()
     total_users = User.query.count()
+    # Fetch subjects and aggregate attempts & top scores
+    subjects = []
+    attempts = []
+    top_scores = []
 
-    # Fetch last 5 quiz attempts
-    recent_scores = (
-        Score.query.order_by(Score.time_stamp_of_attempt.desc())
-        .limit(5)
-        .all()
-    )
+    all_subjects = Subject.query.all()
+    for subject in all_subjects:
+        subject_name = subject.name
+        total_attempts = (
+            db.session.query(func.count(Score.score_id))
+            .join(Quiz, Quiz.quiz_id == Score.quiz_id)
+            .filter(Quiz.chapter_id == subject.subject_id)
+            .scalar() or 0
+        )
+        highest_score = (
+            db.session.query(func.max(Score.total_score))
+            .join(Quiz, Quiz.quiz_id == Score.quiz_id)
+            .filter(Quiz.chapter_id == subject.subject_id)
+            .scalar() or 0
+        )
 
-    # Lists for chart data
-    quiz_labels = [score.quiz.name for score in recent_scores]
-    quiz_scores = [score.total_score for score in recent_scores]
+        subjects.append(subject_name)
+        attempts.append(total_attempts)
+        top_scores.append(highest_score)
 
-    return render_template(
-        'admin_summary.html',
-        total_subjects=total_subjects,
-        total_quizzes=total_quizzes,
-        total_users=total_users,
-        recent_scores=recent_scores,
-        quiz_labels=quiz_labels,
-        quiz_scores=quiz_scores
-    )
-
+    return render_template('admin_summary.html', 
+                           total_subjects=total_subjects,
+                           total_quizzes=total_quizzes,
+                           total_users=total_users,
+                           subjects=subjects, 
+                           attempts=attempts, 
+                           top_scores=top_scores
+                           )
 
 @admin_bp.route("/admin/search", methods=["GET"])
 def admin_search():

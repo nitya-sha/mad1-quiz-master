@@ -21,7 +21,7 @@
             <th>Quiz Name</th>
             <th>No. of Questions</th>
             <th>Date</th>
-            <th>Duration</th>
+            <th>Time Duration</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -32,11 +32,11 @@
             <td>{{ quiz.name }}</td>
             <td>{{ quiz.questions|length }}</td>
             <td>{{ quiz.date_of_quiz.strftime('%Y-%m-%d') }}</td>
-            <td>{{ quiz.time_duration }} min</td>
+            <td>{{ quiz.time_duration }}</td>
             <td>
               <a
                 href="{{ url_for('user.view_quiz', quiz_id=quiz.quiz_id) }}"
-                class="btn btn-info btn-sm"
+                class="btn btn-warning btn-sm"
                 >View</a
               >
               <a

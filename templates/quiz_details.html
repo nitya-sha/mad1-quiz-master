@@ -29,13 +29,11 @@
           quiz.date_of_quiz.strftime('%Y-%m-%d') }}
         </li>
         <li class="list-group-item">
-          <strong>Duration:</strong> {{ quiz.time_duration }} minutes
+          <strong> Time Duration:</strong> {{ quiz.time_duration }}
         </li>
       </ul>
       <div class="text-center mt-3">
-        <a href="{{ url_for('user.quizzes') }}" class="btn btn-secondary"
-          >Close</a
-        >
+        <a href="{{ url_for('user.quizzes') }}" class="btn btn-dark">Close</a>
       </div>
     </div>
 

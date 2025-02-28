@@ -24,11 +24,11 @@
         {% if chapter %}
         <a
           href="{{ url_for('admin.create_quiz', chapter_id=chapter.chapter_id) }}"
-          class="btn btn-primary"
+          class="btn btn-success"
           >+ Add Quiz</a
         >
         {% else %}
-        <a href="{{ url_for('admin.create_quiz') }}" class="btn btn-primary"
+        <a href="{{ url_for('admin.create_quiz') }}" class="btn btn-success"
           >+ Add Quiz</a
         >
         {% endif %}
@@ -41,7 +41,7 @@
         <div class="list-group-item">
           <div><strong>{{ quiz.name }}</strong></div>
           <div><strong>Date:</strong> {{ quiz.date_of_quiz }}</div>
-          <div><strong>Duration:</strong> {{ quiz.time_duration }}</div>
+          <div><strong>Time Duration:</strong> {{ quiz.time_duration }}</div>
 
           <div>
             <strong>Remarks:</strong> {{ quiz.remarks if quiz.remarks else 'No
