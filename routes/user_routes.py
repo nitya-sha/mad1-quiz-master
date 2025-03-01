@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
-from models import db,  Quiz, Score, Subject
+from models import db,  Quiz, Score, Subject, Chapter
 from datetime import datetime
 
 user_bp = Blueprint('user', __name__)
@@ -102,25 +102,26 @@ def quiz_scores():
     scores = Score.query.filter_by(user_id=current_user.user_id).all()
     return render_template('quiz_scores.html', total_score=scores)
 
-@user_bp.route('/search', methods=['GET'])
+@user_bp.route("/search", methods=["GET"])
 @login_required
 def search():
-    query = request.args.get('query', '').strip()
-    filter_by = request.args.get('filter_by', 'quiz')
+    """Handles search functionality for quizzes, subjects, and scores."""
+    
+    search_term = request.args.get("query", "").strip()
+    category = request.args.get("filter_by", "quiz")
     results = []
 
-    if query:
-        if filter_by == 'quiz':
-            results = Quiz.query.filter(Quiz.name.ilike(f"%{query}%")).all()
-        elif filter_by == 'subject':
-            results = Subject.query.filter(Subject.name.ilike(f"%{query}%")).all()
-        elif filter_by == 'date':
-            results = Quiz.query.filter(Quiz.date_of_quiz.ilike(f"%{query}%")).all()
-        elif filter_by == 'score':
-            results = Score.query.filter(Score.user_id == current_user.user_id, Score.total_score == query).all()
+    if search_term:
+        if category == "quiz":
+            results = Quiz.query.filter(Quiz.name.ilike(f"%{search_term}%")).all()
+        elif category == "subject":
+            results = Subject.query.filter(Subject.name.ilike(f"%{search_term}%")).all()
+        elif category == "chapter":
+            results = Chapter.query.filter(Chapter.name.ilike(f"%{search_term}%")).all()
+        elif category == "score":
+            results = Score.query.filter(Score.user_id == current_user.user_id, Score.total_score == search_term).all()
 
-    return render_template('user_dashboard.html', results=results, query=query)
-
+    return render_template("user_dashboard.html", results=results, search_term=search_term, category=category)
 @user_bp.route('/summary')
 @login_required
 def user_summary():

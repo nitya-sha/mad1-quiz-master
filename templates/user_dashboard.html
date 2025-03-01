@@ -17,67 +17,6 @@
       <h2>Welcome, {{ current_user.full_name }}!</h2>
       <p>Explore quizzes, track your scores, and improve your knowledge.</p>
     </div>
-
-    <!-- Search Modal -->
-    <div
-      class="modal fade"
-      id="searchModal"
-      tabindex="-1"
-      aria-labelledby="searchModalLabel"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="searchModalLabel">
-              Search Quizzes & Subjects
-            </h5>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Close"
-            ></button>
-          </div>
-          <div class="modal-body">
-            <form method="GET" action="{{ url_for('user.search') }}">
-              <div class="mb-3">
-                <label for="query" class="form-label">Search</label>
-                <input
-                  type="text"
-                  name="query"
-                  class="form-control"
-                  placeholder="Enter search term..."
-                  required
-                />
-              </div>
-
-              <div class="mb-3">
-                <label for="filter_by" class="form-label">Filter By</label>
-                <select name="filter_by" class="form-select">
-                  <option value="quiz">Quiz</option>
-                  <option value="subject">Subject</option>
-                  <option value="date">Date</option>
-                  <option value="score">Score</option>
-                </select>
-              </div>
-
-              <div class="text-end">
-                <button type="submit" class="btn btn-primary">Search</button>
-                <button
-                  type="button"
-                  class="btn btn-secondary"
-                  data-bs-dismiss="modal"
-                >
-                  Close
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="text-center mt-3">
       <img
         src="{{ url_for('static', filename='images/user.png') }}"

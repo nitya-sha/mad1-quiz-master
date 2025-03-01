@@ -60,42 +60,46 @@
 
     <!-- Chart.js Script -->
     <script>
-      // Subject-wise User Attempts (Pie Chart)
-      const subjects = {{ subjects | tojson }};
-      const attempts = {{ attempts | tojson }};
+        document.addEventListener("DOMContentLoaded", function () {
+          try{
+        // Subject-wise User Attempts (Pie Chart)
+        var subjects = {{ subjects | tojson | safe }};
+        var attempts = {{ attempts | tojson | safe }};
 
-      const ctx1 = document.getElementById('attemptsPieChart').getContext('2d');
-      new Chart(ctx1, {
-          type: 'pie',
-          data: {
-              labels: subjects,
-              datasets: [{
-                  label: 'User Attempts',
-                  data: attempts,
-                  backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4CAF50', '#FF9800', '#9C27B0']
-              }]
-          }
-      });
+        const ctx1 = document.getElementById('attemptsPieChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'pie',
+            data: {
+                labels: subjects,
+                datasets: [{
+                    label: 'User Attempts',
+                    data: attempts,
+                    backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4CAF50', '#FF9800', '#9C27B0']
+                }]
+            }
+        });
 
-      // Subject-wise Top Scores (Bar Chart)
-      const scores = {{ top_scores | tojson }};
+        // Subject-wise Top Scores (Bar Chart)
+        const scores = {{ top_scores | tojson }};
 
-      const ctx2 = document.getElementById('scoresBarChart').getContext('2d');
-      new Chart(ctx2, {
-          type: 'bar',
-          data: {
-              labels: subjects,
-              datasets: [{
-                  label: 'Top Score',
-                  data: scores,
-                  backgroundColor: '#36A2EB'
-              }]
-          },
-          options: {
-              scales: {
-                  y: { beginAtZero: true }
-              }
-          }
+        const ctx2 = document.getElementById('scoresBarChart').getContext('2d');
+        new Chart(ctx2, {
+            type: "bar",
+            data: {
+                labels: subjects,
+                datasets: [{
+                    label: "Top Score",
+                    data: scores,
+                    backgroundColor: '#36A2EB'
+                    borderWidth: 1,
+                }]
+            },
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        })
       });
     </script>
   </body>
