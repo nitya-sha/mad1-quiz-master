@@ -29,52 +29,12 @@
             >Summary</a
           >
         </li>
-        <li>
-          <form method="GET" action="{{ url_for('user.search') }}">
-            <input
-              type="text"
-              name="q"
-              placeholder="Search quizzes..."
-              value="{{ search_query if search_query else '' }}"
-            />
-            <button type="submit">Search</button>
-          </form>
-        </li>
-        <!-- Search Results (Only Show if Available) -->
-        {% if search_query %}
-        <div class="search-results">
-          <h3>Search Results for "{{ search_query }}"</h3>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('user.user_search') }}"
+          >Search</a
+        >
 
-          {% if quizzes %}
-          <h4>Quizzes</h4>
-          <ul>
-            {% for quiz in quizzes %}
-            <li>
-              <a href="{{ url_for('user.start_quiz', quiz_id=quiz.id) }}"
-                >{{ quiz.name }}</a
-              >
-            </li>
-            {% endfor %}
-          </ul>
-          {% endif %} {% if subjects %}
-          <h4>Subjects</h4>
-          <ul>
-            {% for subject in subjects %}
-            <li>{{ subject.name }}</li>
-            {% endfor %}
-          </ul>
-          {% endif %} {% if chapters %}
-          <h4>Chapters</h4>
-          <ul>
-            {% for chapter in chapters %}
-            <li>{{ chapter.name }}</li>
-            {% endfor %}
-          </ul>
-          {% endif %} {% if not quizzes and not subjects and not chapters %}
-          <p>No results found.</p>
-          {% endif %}
-        </div>
-        {% endif %}
         <li class="nav-item">
           <a class="nav-link" href="{{ url_for('auth.logout') }}">Logout</a>
         </li>

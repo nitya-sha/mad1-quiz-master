@@ -51,13 +51,13 @@
         <h3 class="text-center text-primary mb-3">Search User Panel</h3>
 
         <!-- Search Form -->
-        <form action="{{ url_for('user.search') }}" method="get">
+        <form action="{{ url_for('user.user_search') }}" method="get">
           <div class="input-group">
             <input
               type="text"
               name="query"
               class="form-control search-input"
-              placeholder="Search for subjects, quizzes, score etc."
+              placeholder="Search for subjects and quizzes"
               required
             />
             <button type="submit" class="btn btn-primary search-button">

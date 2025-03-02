@@ -15,6 +15,7 @@ def user_dashboard():
 
     return render_template('user_dashboard.html')
 
+
 @user_bp.route('/quizzes')
 @login_required
 def quizzes():
@@ -105,24 +106,44 @@ def quiz_scores():
 
 @user_bp.route("/search", methods=["GET"])
 @login_required
-def search():
-    """Handles search functionality for quizzes, subjects, and scores."""
+def user_search():
     
     search_term = request.args.get("query", "").strip()
-    category = request.args.get("filter_by", "quiz")
     results = []
 
     if search_term:
-        if category == "quiz":
-            results = Quiz.query.filter(Quiz.name.ilike(f"%{search_term}%")).all()
-        elif category == "subject":
-            results = Subject.query.filter(Subject.name.ilike(f"%{search_term}%")).all()
-        elif category == "chapter":
-            results = Chapter.query.filter(Chapter.name.ilike(f"%{search_term}%")).all()
-        elif category == "score":
-            results = Score.query.filter(Score.user_id == current_user.user_id, Score.total_score == search_term).all()
+        
+        quizzes = Quiz.query.filter(Quiz.name.ilike(f"%{search_term}%")).all()
+        for quiz in quizzes:
+            results.append({
+                "name": quiz.name,
+                "type": "Quiz",
+                "description": f"Chapter: {quiz.chapter.name}, Date: {quiz.date_of_quiz}",
+                "url": url_for("user.view_quiz", quiz_id=quiz.quiz_id)
+            })
 
-    return render_template("user_dashboard.html", results=results, search_term=search_term, category=category)
+        # will Show all quizzes under the searched subject
+        subjects = Subject.query.filter(Subject.name.ilike(f"%{search_term}%")).all()
+        for subject in subjects:
+            related_quizzes = Quiz.query.join(Chapter).filter(Chapter.subject_id == subject.subject_id).all()
+            if related_quizzes:
+                for quiz in related_quizzes:
+                    results.append({
+                        "name": f"{subject.name} - {quiz.name}",
+                        "type": "Quiz (Subject Related)",
+                        "description": f"Chapter: {quiz.chapter.name}, Date: {quiz.date_of_quiz}",
+                        "url": url_for("user.view_quiz", quiz_id=quiz.quiz_id)
+                    })
+            else:
+                results.append({
+                    "name": subject.name,
+                    "type": "Subject",
+                    "description": "No quizzes available.",
+                    "url": "#"
+                })
+
+
+    return render_template("user_search.html", results=results, query=search_term)
 
 
 @user_bp.route('/summary')
