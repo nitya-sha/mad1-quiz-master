@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
 from models import db,  Quiz, Score, Subject, Chapter
 from datetime import datetime
+from sqlalchemy import func
 
 user_bp = Blueprint('user', __name__)
 
@@ -122,36 +123,49 @@ def search():
             results = Score.query.filter(Score.user_id == current_user.user_id, Score.total_score == search_term).all()
 
     return render_template("user_dashboard.html", results=results, search_term=search_term, category=category)
+
+
 @user_bp.route('/summary')
 @login_required
 def user_summary():
-    """Fetch user's quiz performance summary and recent attempts."""
+    user_id = current_user.user_id 
 
-    # Count how many quizzes the user has attempted
-    total_attempts = Score.query.filter_by(user_id=current_user.user_id).count()
+    # Fetch user-specific quiz stats
+    total_attempts = Score.query.filter_by(user_id=user_id).count()
+    highest_score = db.session.query(func.max(Score.total_score))\
+        .filter(Score.user_id == user_id).scalar() or 0
+    average_score = db.session.query(func.avg(Score.total_score))\
+        .filter(Score.user_id == user_id).scalar() or 0
 
-    # Retrieve the most recent 5 quiz scores, sorted by latest attempt
-    recent_scores = (
-        Score.query.filter_by(user_id=current_user.user_id)
-        .order_by(Score.time_stamp_of_attempt.desc())
-        .limit(5)
-        .all()
-    )
+    # Get subject-wise attempts and scores for the logged-in user
+    subjects = []
+    attempts = []
+    scores = []
 
-    # Compute the overall average score for the user
-    all_scores = [score.total_score for score in Score.query.filter_by(user_id=current_user.user_id).all()]
-    avg_score = round(sum(all_scores) / len(all_scores), 2) if all_scores else 0
+    all_subjects = Subject.query.all()
+    for subject in all_subjects:
+        subject_name = subject.name
 
-    # Process data for visualization
-    quiz_labels = [score.quiz.name for score in recent_scores]
-    quiz_scores = [score.total_score for score in recent_scores]
-    
+        total_attempts_subject = db.session.query(func.count(Score.score_id))\
+            .join(Quiz, Score.quiz_id == Quiz.quiz_id)\
+            .join(Chapter, Quiz.chapter_id == Chapter.chapter_id)\
+            .filter(Chapter.subject_id==subject.subject_id, Score.user_id == user_id)\
+            .scalar() or 0
 
-    return render_template(
-        'user_summary.html',
-        total_attempts=total_attempts,
-        avg_score=avg_score,
-        quiz_labels=quiz_labels,  
-        quiz_scores=quiz_scores,  
-    )
+        highest_score_subject = db.session.query(func.max(Score.total_score))\
+            .join(Quiz,Score.quiz_id == Quiz.quiz_id)\
+            .join(Chapter, Quiz.chapter_id == Chapter.chapter_id)\
+            .filter(Chapter.subject_id == subject.subject_id, Score.user_id == user_id)\
+            .scalar() or 0
 
+        subjects.append(subject_name)
+        attempts.append(total_attempts_subject)
+        scores.append(highest_score_subject)
+
+    return render_template("user_summary.html", 
+                           total_attempts=total_attempts, 
+                           highest_score=highest_score, 
+                           average_score=round(average_score, 2),
+                           subjects=subjects, 
+                           attempts=attempts, 
+                           scores=scores)

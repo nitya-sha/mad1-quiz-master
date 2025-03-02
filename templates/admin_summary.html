@@ -47,7 +47,7 @@
           <h4 class="text-center">User Attempts by Subject</h4>
           <canvas
             id="attemptsPieChart"
-            style="max-width: 400px; max-height: 400px"
+            style="max-width: 300px; max-height: 300px"
           ></canvas>
         </div>
 
@@ -61,13 +61,13 @@
     <!-- Chart.js Script -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-          try{
+
         // Subject-wise User Attempts (Pie Chart)
         var subjects = {{ subjects | tojson | safe }};
         var attempts = {{ attempts | tojson | safe }};
+        var top_scores = {{ top_scores | tojson }};
 
-        const ctx1 = document.getElementById('attemptsPieChart').getContext('2d');
-        new Chart(ctx1, {
+        new Chart(document.getElementById("attemptsPieChart"), {
             type: 'pie',
             data: {
                 labels: subjects,
@@ -80,18 +80,15 @@
         });
 
         // Subject-wise Top Scores (Bar Chart)
-        const scores = {{ top_scores | tojson }};
-
-        const ctx2 = document.getElementById('scoresBarChart').getContext('2d');
-        new Chart(ctx2, {
+        new Chart(document.getElementById("scoresBarChart"), {
             type: "bar",
             data: {
                 labels: subjects,
                 datasets: [{
-                    label: "Top Score",
-                    data: scores,
+                    label: "Top Scores",
+                    data: top_scores,
                     backgroundColor: '#36A2EB'
-                    borderWidth: 1,
+
                 }]
             },
             options: {

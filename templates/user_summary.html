@@ -3,109 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>User Performance Summary</title>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <title>User Summary</title>
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   </head>
   <body>
     {% include 'navbar.html' %}
-
     <div class="container mt-4">
-      <h2 class="text-center">User Performance Summary</h2>
+      <h2 class="text-center">Your Quiz Summary</h2>
 
-      <div class="row text-center mt-3">
-        <div class="col-md-6">
-          <div class="p-3 border rounded shadow-sm">
-            <h5>Total Quizzes Attempted</h5>
-            <h3>{{ total_attempts }}</h3>
+      <div class="row text-center mb-4">
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h5>Total Quizzes Attempts</h5>
+              <p class="display-6">{{ total_attempts }}</p>
+            </div>
           </div>
         </div>
-        <div class="col-md-6">
-          <div class="p-3 border rounded shadow-sm">
-            <h5>Overall Average Score</h5>
-            <h3>{{ avg_score }}%</h3>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h5>Highest Score</h5>
+              <p class="display-6">{{ highest_score }}</p>
+            </div>
           </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h5>Average Score</h5>
+              <p class="display-6">{{ average_score }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <h5 class="text-center">Attempts per Subject</h5>
+          <canvas
+            id="attemptsPieChart"
+            style="max-width: 400px; max-height: 400px"
+          ></canvas>
+        </div>
+        <div class="col-md-6">
+          <h5 class="text-center">Scores per Subject</h5>
+          <canvas id="scoresBarChart"></canvas>
         </div>
       </div>
     </div>
 
-    <!-- Quiz Scores Bar Chart -->
-    <div class="container mt-4">
-      <h4 class="text-center">Quiz Scores Overview</h4>
-      <canvas id="scoreChart"></canvas>
-    </div>
-
-    <!-- Attempt Distribution Pie Chart -->
-    <div class="container mt-4">
-      <h4 class="text-center">Quiz Attempt Distribution</h4>
-      <canvas
-        id="attemptPieChart"
-        style="max-width: 400px; max-height: 400px"
-      ></canvas>
-    </div>
-
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        try {
-          var quizNames = {{ quiz_labels | tojson | safe }};
-          var userScores = {{ quiz_scores | tojson | safe }};
+          var subjects = {{ subjects | tojson | safe }};
+          var attempts = {{ attempts | tojson | safe }};
+          var scores = {{ scores | tojson | safe }};
 
-          if (quizNames.length === 0 || userScores.length === 0) {
-            console.warn("No quiz data available.");
-            return;
-          }
-
-          // Quiz Scores Bar Chart
-          const ctx1 = document.getElementById("scoreChart").getContext("2d");
-          new Chart(ctx1, {
-            type: "bar",
-            data: {
-              labels: quizNames,
-              datasets: [
-                {
-                  label: "Scores",
-                  data: userScores,
-                  backgroundColor: "rgba(75, 192, 192, 0.6)",
-                  borderColor: "rgba(75, 192, 192, 1)",
-                  borderWidth: 1,
-                },
-              ],
-            },
-            options: {
-              responsive: true,
-              maintainAspectRatio: false,
-              scales: { y: { beginAtZero: true } },
-            },
+          new Chart(document.getElementById("attemptsChart"), {
+              type: "pie",
+              data: {
+                  labels: subjects,
+                  datasets: [{ data: attempts, backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56"] }]
+              }
           });
 
-          // Attempt Distribution Pie Chart
-          var ctx2 = document.getElementById("attemptChart").getContext("2d");
-          new Chart(ctx2, {
-            type: "pie",
-            data: {
-              labels: quizNames,
-              datasets: [
-                {
-                  data: userScores,
-                  backgroundColor: [
-                    "#FF6384",
-                    "#36A2EB",
-                    "#FFCE56",
-                    "#4BC0C0",
-                    "#9966FF",
-                    "#FF9F40",
-                  ],
-                },
-              ],
-            },
-            options: { responsive: true, maintainAspectRatio: false },
+          new Chart(document.getElementById("scoresChart"), {
+              type: "bar",
+              data: {
+                  labels: subjects,
+                  datasets: [{ label: "Scores", data: scores, backgroundColor: "#36A2EB" }]
+              },
+              options: { scales: { y: { beginAtZero: true } } }
           });
-        } catch (error) {
-          console.error("Error loading charts:", error);
-        }
       });
     </script>
   </body>

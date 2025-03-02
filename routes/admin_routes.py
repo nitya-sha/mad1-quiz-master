@@ -2,7 +2,7 @@ from flask import Blueprint, render_template, flash, redirect, url_for, request
 from flask_login import login_required, current_user
 from models import db, User, Subject, Chapter, Quiz, Question, Score
 from datetime import datetime
-from sqlalchemy.sql import func
+from sqlalchemy import func
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -369,7 +369,7 @@ def admin_summary():
     total_subjects = Subject.query.count()
     total_quizzes = Quiz.query.count()
     total_users = User.query.count()
-    # Fetch subjects and aggregate attempts & top scores
+
     subjects = []
     attempts = []
     top_scores = []
@@ -377,18 +377,23 @@ def admin_summary():
     all_subjects = Subject.query.all()
     for subject in all_subjects:
         subject_name = subject.name
+        
+        # Correct the filtering: Join Quiz -> Chapter -> Subject
         total_attempts = (
             db.session.query(func.count(Score.score_id))
             .join(Quiz, Quiz.quiz_id == Score.quiz_id)
-            .filter(Quiz.chapter_id == subject.subject_id)
-            .scalar() or 0
-        )
+            .join(Chapter, Chapter.chapter_id == Quiz.chapter_id)  # ✅ Correct join
+            .filter(Chapter.subject_id == subject.subject_id)  # ✅ Filter by subject
+            .scalar()
+        ) or 0  
+
         highest_score = (
             db.session.query(func.max(Score.total_score))
             .join(Quiz, Quiz.quiz_id == Score.quiz_id)
-            .filter(Quiz.chapter_id == subject.subject_id)
-            .scalar() or 0
-        )
+            .join(Chapter, Chapter.chapter_id == Quiz.chapter_id)  # ✅ Correct join
+            .filter(Chapter.subject_id == subject.subject_id)  # ✅ Filter by subject
+            .scalar()
+        ) or 0  
 
         subjects.append(subject_name)
         attempts.append(total_attempts)
@@ -400,8 +405,7 @@ def admin_summary():
                            total_users=total_users,
                            subjects=subjects, 
                            attempts=attempts, 
-                           top_scores=top_scores
-                           )
+                           top_scores=top_scores)
 
 @admin_bp.route("/admin/search", methods=["GET"])
 def admin_search():
