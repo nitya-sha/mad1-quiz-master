@@ -63,7 +63,7 @@
           var attempts = {{ attempts | tojson | safe }};
           var scores = {{ scores | tojson | safe }};
 
-          new Chart(document.getElementById("attemptsChart"), {
+          new Chart(document.getElementById("attemptsPieChart"), {
               type: "pie",
               data: {
                   labels: subjects,
@@ -71,7 +71,7 @@
               }
           });
 
-          new Chart(document.getElementById("scoresChart"), {
+          new Chart(document.getElementById("scoresBarChart"), {
               type: "bar",
               data: {
                   labels: subjects,

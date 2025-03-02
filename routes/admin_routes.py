@@ -360,7 +360,7 @@ def delete_user(user_id):
         db.session.commit()
         flash("User deleted successfully.", "success")
 
-    # Redirect back to the User Management page
+   
     return redirect(url_for('admin.list_users'))
 
 @admin_bp.route('/summary')
@@ -378,20 +378,20 @@ def admin_summary():
     for subject in all_subjects:
         subject_name = subject.name
         
-        # Correct the filtering: Join Quiz -> Chapter -> Subject
+        # Joined Quiz -> Chapter -> Subject
         total_attempts = (
             db.session.query(func.count(Score.score_id))
             .join(Quiz, Quiz.quiz_id == Score.quiz_id)
-            .join(Chapter, Chapter.chapter_id == Quiz.chapter_id)  # ✅ Correct join
-            .filter(Chapter.subject_id == subject.subject_id)  # ✅ Filter by subject
+            .join(Chapter, Chapter.chapter_id == Quiz.chapter_id) 
+            .filter(Chapter.subject_id == subject.subject_id)  
             .scalar()
         ) or 0  
 
         highest_score = (
             db.session.query(func.max(Score.total_score))
             .join(Quiz, Quiz.quiz_id == Score.quiz_id)
-            .join(Chapter, Chapter.chapter_id == Quiz.chapter_id)  # ✅ Correct join
-            .filter(Chapter.subject_id == subject.subject_id)  # ✅ Filter by subject
+            .join(Chapter, Chapter.chapter_id == Quiz.chapter_id)  
+            .filter(Chapter.subject_id == subject.subject_id)  
             .scalar()
         ) or 0  
 
