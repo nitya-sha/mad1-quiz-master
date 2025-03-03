@@ -11,7 +11,14 @@ admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 def admin_dashboard():
     if not current_user.is_admin:
         return redirect(url_for('auth.login'))  
-    return render_template('admin_dashboard.html')
+    
+   # Fetch the 5 most recent quizzes
+    recent_quizzes = Quiz.query.order_by(Quiz.quiz_id.desc()).limit(5).all()
+    
+    # Fetch the 5 most recent user quiz attempts
+    recent_attempts = Score.query.order_by(Score.time_stamp_of_attempt.desc()).limit(5).all()
+
+    return render_template('admin_dashboard.html', recent_quizzes=recent_quizzes, recent_attempts=recent_attempts)
 
 # CRUD for Subjects
 

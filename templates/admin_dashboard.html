@@ -13,18 +13,31 @@
     {% include 'nav.html' %}
 
     <div class="container mt-4">
-      <h1 class="text-center">Welcome Admin!</h1>
-      <h4 class="text-center text-muted">What would you like to do today?</h4>
+      <h1 class="text-center">Welcome Quiz Master!</h1>
+      <h4 class="text-center text-muted">
+        Manage quizzes, users, and subjects from here.
+      </h4>
 
-      <div class="text-center mt-3">
-        <img
-          src="{{ url_for('static', filename='images/ad_dash.png') }}"
-          alt="Admin Dashboard"
-          class="img-fluid"
-          style="max-width: 400px"
-        />
-      </div>
+      <div class="card shadow p-4 mt-4">
+        <h2 class="text-center"> Recent Activities</h2>
+        <hr>
+        <h4>📝 Recent Quizzes Added:</h4>
+        <ul class="list-group">
+            {% for quiz in recent_quizzes %}
+                <li class="list-group-item">✔️ {{ quiz.quiz_name }} ({{ quiz.date_of_quiz.strftime('%d %b %Y') }})</li>
+            {% endfor %}
+        </ul>
+    
+        <h4 class="mt-3">🎯 Recent User Quiz Attempts:</h4>
+        <ul class="list-group">
+            {% for attempt in recent_attempts %}
+                <li class="list-group-item">🏅 {{ attempt.user.username }} attempted {{ attempt.quiz.quiz_name }} on {{ attempt.time_stamp_of_attempt.strftime('%d %b %Y %H:%M') }}</li>
+            {% endfor %}
+        </ul>
     </div>
+    
+
+      
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
   </body>
