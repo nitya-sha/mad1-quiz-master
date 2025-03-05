@@ -164,7 +164,6 @@ def delete_chapter(chapter_id):
     flash('Chapter and its associated quizzes deleted successfully!', 'success')
     return redirect(url_for('admin.subjects'))
 
-
 @admin_bp.route('/chapter/<int:chapter_id>/quizzes', methods=['GET'])
 @login_required
 def view_quizzes(chapter_id):
@@ -176,12 +175,14 @@ def view_quizzes(chapter_id):
     quizzes = Quiz.query.filter_by(chapter_id=chapter_id).all()
     return render_template('quiz.html', chapter=chapter, quizzes=quizzes)
 
+
  #CRUD FOR QUIZ
  
 @admin_bp.route('/admin/quiz', methods=['GET'])
 @login_required
 def all_quiz():
-    quizzes = Quiz.query.all()  
+    quizzes = Quiz.query.join(Chapter).join(Subject).all()
+    
     return render_template('quiz.html', quizzes=quizzes)
 
 @admin_bp.route('/quiz/create', methods=['GET', 'POST'])
