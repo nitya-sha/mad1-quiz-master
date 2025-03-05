@@ -1,7 +1,7 @@
-from flask import Blueprint, render_template, flash, redirect, url_for, request
+from flask import Blueprint, render_template, flash, redirect, url_for, request, session
 from flask_login import login_required, current_user
 from models import db,  Quiz, Score, Subject, Chapter
-from datetime import datetime
+from datetime import datetime , timedelta
 from sqlalchemy import func
 
 user_bp = Blueprint('user', __name__)
@@ -31,18 +31,33 @@ def view_quiz(quiz_id):
     subject = chapter.subject
     return render_template('quiz_details.html', quiz=quiz , chapter=chapter , subject=subject)
 
+
 @user_bp.route('/quiz/start/<int:quiz_id>')
 @login_required
 def start_quiz(quiz_id):
     quiz = Quiz.query.get_or_404(quiz_id)
-    questions = quiz.questions 
+    questions = quiz.questions
     today = datetime.today().date()
     
+    # Prevent users from starting a future quiz
     if quiz.date_of_quiz > today:
-        flash(" This quiz is not available yet. Please check the scheduled date.", "warning")
+        flash("This quiz is not available yet. Please check the scheduled date.", "warning")
         return redirect(url_for("user.quizzes"))
-    
-    return render_template('start_quiz.html', quiz=quiz, questions=questions, current_date=today)
+
+    # Convert HH:MM format to total minutes
+    try:
+        hours, minutes = map(int, quiz.time_duration.split(':'))  # Extract hours & minutes
+        total_minutes = (hours * 60) + minutes  # Convert to total minutes
+    except ValueError:
+        flash("Invalid quiz duration format. Please contact admin.", "danger")
+        return redirect(url_for("user.quizzes"))
+
+    # Reset session values for each quiz attempt
+    session['quiz_start_time'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    session['quiz_end_time'] = (datetime.now() + timedelta(minutes=total_minutes)).strftime('%Y-%m-%d %H:%M:%S')
+
+    return render_template('start_quiz.html', quiz=quiz, questions=questions, quiz_end_time=session['quiz_end_time'])
+
 
 @user_bp.route('/submit_quiz/<int:quiz_id>', methods=['POST'])
 @login_required
