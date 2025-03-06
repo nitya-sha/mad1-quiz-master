@@ -15,10 +15,12 @@
     <div class="container mt-4">
       <h2 class="text-center">{{ quiz.name }}</h2>
 
-      <!-- Timer Display -->
-      <div class="text-center mt-3">
-        <h4>Time Remaining: <span id="timer"></span></h4>
+      <div class="d-flex justify-content-end">
+        <div class="bg-secondary text-white px-3 py-1 mt-3 me-3 rounded">
+          Time Left: <span id="timer">Loading...</span>
+        </div>
       </div>
+
       <!-- Quiz Form -->
       <form
         id="quiz-form"
@@ -88,7 +90,11 @@
 
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        let endTime = new Date("{{ quiz_end_time }}").getTime();
+        let endTimeString = "{{ quiz_end_time }}"; // This is in format 'YYYY-MM-DD HH:MM:SS'
+
+        // Convert to proper Date format
+        let endTime = new Date(endTimeString.replace(" ", "T")).getTime(); // Fix formatting
+
         let timerElement = document.getElementById("timer");
 
         function updateTimer() {
@@ -100,10 +106,16 @@
             return;
           }
 
-          let minutes = Math.floor((remainingTime / 1000 / 60) % 60);
-          let seconds = Math.floor((remainingTime / 1000) % 60);
+          let hours = Math.floor(remainingTime / 1000 / 60 / 60); // Extract hours
+          let minutes = Math.floor((remainingTime / 1000 / 60) % 60); // Extract minutes
+          let seconds = Math.floor((remainingTime / 1000) % 60); // Extract seconds
 
-          timerElement.innerText = `${minutes}m ${seconds}s`;
+          // Display hours only if needed
+          if (hours > 0) {
+            timerElement.innerText = `${hours}h ${minutes}m ${seconds}s`;
+          } else {
+            timerElement.innerText = `${minutes}m ${seconds}s`;
+          }
         }
 
         setInterval(updateTimer, 1000);
