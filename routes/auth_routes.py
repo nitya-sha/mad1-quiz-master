@@ -49,7 +49,6 @@ def login():
 @auth_bp.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        print(request.form)  # Debugging line
         username = request.form.get('username')
         password = request.form.get('password')
         full_name = request.form.get('full_name')
