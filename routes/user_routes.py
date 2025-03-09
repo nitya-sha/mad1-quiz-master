@@ -39,22 +39,22 @@ def start_quiz(quiz_id):
     questions = quiz.questions
     today = datetime.today().date()
     
-    # Prevent users from starting a future quiz
+    # stop users from starting upcoming quiz
     if quiz.date_of_quiz > today:
         flash("This quiz is not available yet. Please check the scheduled date.", "warning")
         return redirect(url_for("user.quizzes"))
 
-    # Convert HH:MM format to total minutes
+    # Converting HH:MM format to total seconds
     try:
         hours, minutes = map(int, quiz.time_duration.split(':'))  # Extract hours & minutes
-        total_minutes = (hours * 60) + minutes  # Convert to total minutes
+        total_seconds = (hours * 3600) + (minutes*60)  # Convert to total seconds
     except ValueError:
         flash("Invalid quiz duration format. Please contact admin.", "danger")
         return redirect(url_for("user.quizzes"))
 
     # Reset session values for each quiz attempt
     session['quiz_start_time'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-    session['quiz_end_time'] = (datetime.now() + timedelta(minutes=total_minutes)).strftime('%Y-%m-%d %H:%M:%S')
+    session['quiz_end_time'] = (datetime.now() + timedelta(seconds=total_seconds)).strftime('%Y-%m-%d %H:%M:%S')
 
     return render_template('start_quiz.html', quiz=quiz, questions=questions, quiz_end_time=session['quiz_end_time'])
 
@@ -70,8 +70,7 @@ def submit_quiz(quiz_id):
 
     for question in questions:
         selected_option = request.form.get(f'question_{question.question_id}')
-        print(f"Question ID: {question.question_id}, Selected Option: {selected_option}, Correct Option: {question.correct_option}")
-
+        
         is_correct = selected_option and selected_option.upper() == question.correct_option.upper()
         if is_correct:
             score += 1  
@@ -173,7 +172,7 @@ def user_summary():
     average_score = db.session.query(func.avg(Score.total_score))\
         .filter(Score.user_id == user_id).scalar() or 0
 
-    # Get subject-wise attempts and scores for the logged-in user
+    
     subjects = []
     attempts = []
     scores = []

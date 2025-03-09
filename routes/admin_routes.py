@@ -12,51 +12,51 @@ def admin_dashboard():
     if not current_user.is_admin:
         return redirect(url_for('auth.login'))  
     
-   # Fetch the 5 most recent quizzes
+   # Fetch the 5 most recent quizzes , ordered by quiz ID in d.o.
     recent_quizzes = Quiz.query.order_by(Quiz.quiz_id.desc()).limit(5).all()
     
-    # Fetch the 5 most recent user quiz attempts
+    # Fetch the 5 most recent user  attempts , ordered by timestamp in d.o.
     recent_attempts = Score.query.order_by(Score.time_stamp_of_attempt.desc()).limit(5).all()
 
     return render_template('admin_dashboard.html', recent_quizzes=recent_quizzes, recent_attempts=recent_attempts)
 
-# CRUD for Subjects
+# CRUD Operations for Subjects
 
 @admin_bp.route('/subjects', methods=['GET'])
 @login_required
 def subjects():
-    subjects = Subject.query.all()
+    subjects = Subject.query.all() # retrieve all the sub from db
     return render_template('subjects.html', subjects=subjects)
 
 @admin_bp.route('/subject/create', methods=['GET', 'POST'])
 @login_required
 def create_subject():
-    if request.method == 'POST':
+    if request.method == 'POST': #handle form submission
         name = request.form.get('name')
         description = request.form.get('description')
         if not name or not description:
             flash('Please fill out all fields', 'danger')
             return redirect(url_for('admin.create_subject'))
-        new_subject = Subject(name=name, description=description)
+        new_subject = Subject(name=name, description=description) #create and save the new sub
         db.session.add(new_subject)
         db.session.commit()
         flash('Subject created successfully!', 'success')
         return redirect(url_for('admin.subjects'))
     
-    # Rendering  a form template that can be reused for add or edit
+    # Rendering  a  subject creation form
     return render_template(
         'subject_form.html',
         form_action=url_for('admin.create_subject'),
         form_title="Create New Subject",
         submit_button_text="Create",
-        subject=None,              
-        subjects=Subject.query.all() 
+        subject=None,       #no exisitng sub since this is new entry       
+        subjects=Subject.query.all()  #list of sub for reference
     )
 
 @admin_bp.route('/subject/edit/<int:subject_id>', methods=['GET', 'POST'])
 @login_required
 def edit_subject(subject_id):
-    subject = Subject.query.get_or_404(subject_id)
+    subject = Subject.query.get_or_404(subject_id) #fetch sub based on id
     if request.method == 'POST':
         subject.name = request.form.get('name')
         subject.description = request.form.get('description')
@@ -75,7 +75,7 @@ def edit_subject(subject_id):
 @admin_bp.route('/subject/<int:subject_id>/chapters')
 def view_chapters(subject_id):
     subject = Subject.query.get_or_404(subject_id)
-    chapters = Chapter.query.filter_by(subject_id=subject_id).all()
+    chapters = Chapter.query.filter_by(subject_id=subject_id).all() #fetch all chap related to sub
     return render_template('chapters.html', subject=subject, chapters=chapters)
 
 @admin_bp.route('/subject/delete/<int:subject_id>', methods=['POST'])
@@ -83,21 +83,12 @@ def view_chapters(subject_id):
 def delete_subject(subject_id):
     subject = Subject.query.get_or_404(subject_id)
     db.session.delete(subject) 
-    db.session.commit()
+    db.session.commit() #save the changes
 
     flash('Subject deleted successfully!', 'success')
     return redirect(url_for('admin.subjects'))
 
 # CRUD for Chapters
-@admin_bp.route("/chapters")
-@admin_bp.route("/chapters/<int:subject_id>")
-def all_chapters(subject_id=None):
-    if subject_id:
-        chapters = Chapter.query.filter_by(subject_id=subject_id).all()
-    else:
-        chapters = Chapter.query.all()  # Show all chapters when accessed directly
-    subjects = Subject.query.options(db.joinedload(Subject.chapters)).all()  # Load subjects & chapters
-    return render_template("chapters.html", chapters=chapters, subjects=subjects)
 
 @admin_bp.route('/chapters/<int:chapter_id>')
 def view_chapter(chapter_id):
@@ -377,7 +368,7 @@ def admin_summary():
     total_subjects = Subject.query.count()
     total_quizzes = Quiz.query.count()
     total_users = User.query.count()
-
+    # list to store total sub,quiz attempts and highest score
     subjects = []
     attempts = []
     top_scores = []
@@ -393,7 +384,7 @@ def admin_summary():
             .join(Chapter, Chapter.chapter_id == Quiz.chapter_id) 
             .filter(Chapter.subject_id == subject.subject_id)  
             .scalar()
-        ) or 0  
+        ) or 0  #default to 0 if no attempts exist
 
         highest_score = (
             db.session.query(func.max(Score.total_score))
@@ -417,15 +408,15 @@ def admin_summary():
 
 @admin_bp.route("/admin/search", methods=["GET"])
 def admin_search():
-    query = request.args.get("query", "").strip()
-    results = []
+    query = request.args.get("query", "").strip() #get user input
+    results = [] #store search results
 
-    if query:
+    if query: #gets matching sub,quiz and user
         subjects = Subject.query.filter(Subject.name.ilike(f"%{query}%")).all()
         quizzes = Quiz.query.filter(Quiz.name.ilike(f"%{query}%")).all()
         users = User.query.filter(User.username.ilike(f"%{query}%")).all()
 
-        # Add URLs dynamically
+        # format results with name ......type
         results = (
             [
                 {

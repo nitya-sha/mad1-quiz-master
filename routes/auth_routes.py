@@ -11,7 +11,7 @@ auth_bp = Blueprint('auth', __name__)
 admin_username = os.getenv('ADMIN_USERNAME')
 admin_password_hash = os.getenv('ADMIN_PASSWORD_HASH')
 
-# Ensure the admin user exists in the database
+# Ensures the admin exists in db
 def ensure_admin():
     admin_user = User.query.filter_by(username=admin_username).first()
     if not admin_user:
@@ -28,7 +28,7 @@ def login():
         username = request.form['username']
         password = request.form['password']
 
-        # Check if the user exists in the database
+        # Check if user exists in db
         user = User.query.filter_by(username=username).first()
 
         if user and check_password_hash(user.password, password):
@@ -66,7 +66,6 @@ def register():
             flash("Username already exists. Please choose another.", "danger")
             return redirect(url_for('auth.register'))
 
-        # Hash the password before storing
         hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
         new_user = User(username=username, password=hashed_password, full_name=full_name, qualification=qualification, dob=dob, is_admin=False)
 

@@ -21,13 +21,12 @@
         </div>
       </div>
 
-      <!-- Quiz Form -->
       <form
         id="quiz-form"
         action="{{ url_for('user.submit_quiz', quiz_id=quiz.quiz_id) }}"
         method="post"
       >
-        <!-- Quiz Questions Here -->
+        <
       </form>
 
       <form
@@ -90,10 +89,9 @@
 
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        let endTimeString = "{{ quiz_end_time }}"; // This is in format 'YYYY-MM-DD HH:MM:SS'
+        let endTimeString = "{{ quiz_end_time }}"; // This is in form 'YYYY-MM-DD HH:MM:SS'
 
-        // Convert to proper Date format
-        let endTime = new Date(endTimeString.replace(" ", "T")).getTime(); // Fix formatting
+        let endTime = new Date(endTimeString.replace(" ", "T")).getTime(); // ensure correct formatting for date obj
 
         let timerElement = document.getElementById("timer");
 
@@ -102,16 +100,15 @@
           let remainingTime = endTime - now;
 
           if (remainingTime <= 0) {
-            document.getElementById("quiz-form").submit(); // Automatically submits the user's responses when time is up
-
+            document.getElementById("quiz-form").submit(); // if time is up auto submit the quiz response
             return;
           }
+          // convert rem time to hr,min and sec
+          let hours = Math.floor(remainingTime / 1000 / 60 / 60); // Extract hrs
+          let minutes = Math.floor((remainingTime / 1000 / 60) % 60); // Extract min
+          let seconds = Math.floor((remainingTime / 1000) % 60); // Extract sec
 
-          let hours = Math.floor(remainingTime / 1000 / 60 / 60); // Extract hours
-          let minutes = Math.floor((remainingTime / 1000 / 60) % 60); // Extract minutes
-          let seconds = Math.floor((remainingTime / 1000) % 60); // Extract seconds
-
-          // Display hours only if needed
+          // Display hrs only if they exist
           if (hours > 0) {
             timerElement.innerText = `${hours}h ${minutes}m ${seconds}s`;
           } else {
@@ -119,7 +116,7 @@
           }
         }
 
-        setInterval(updateTimer, 1000);
+        setInterval(updateTimer, 1000); //update the timer every sec
         updateTimer(); // Run once immediately
       });
     </script>
