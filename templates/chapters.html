@@ -21,7 +21,7 @@
         <i class="fas fa-plus"></i> + Add New Chapter
       </a>
 
-      <!-- Chapters List -->
+      <!-- List of Chap  -->
       <div class="row mt-3">
         {% for chapter in chapters %}
         <div class="col-md-4 mb-4">
@@ -42,7 +42,7 @@
         {% endfor %}
       </div>
 
-      <!-- Create/Edit Chapter Form  -->
+      <!-- Create or Edit Chap Form  -->
       {% if form_action %}
       <h4 class="my-4">{{ form_title }}</h4>
       <form method="POST" action="{{ form_action }}">

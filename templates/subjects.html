@@ -14,7 +14,7 @@
     <div class="container mt-4">
       <h2 class="mb-4 text-center">Manage Subjects</h2>
 
-      <!-- Add Subject Button -->
+      <!-- Add Sub Button -->
       <a
         href="{{ url_for('admin.create_subject') }}"
         class="btn btn-success mb-4"
@@ -22,7 +22,7 @@
         Create a New Subject
       </a>
 
-      <!-- Subjects List -->
+      <!-- Sub List -->
       <div class="row">
         {% for subject in subjects %}
         <div class="col-md-6 mb-4">
@@ -31,7 +31,7 @@
               <h5 class="card-title">{{ subject.name }}</h5>
               <p class="card-text">{{ subject.description }}</p>
 
-              <!-- Chapters Table Inside Subject Card -->
+              <!-- Chap Table Inside Subj Card -->
               <table class="table table-bordered mb-3">
                 <thead>
                   <tr>
