@@ -19,24 +19,24 @@ Visualization: Chart.js
 
 Installation & Setup :
 
-1.Clone the Repository
+1.Clone the Repository:
 
 git clone <repository-link>
 cd <project-folder>
 
-2.Install Dependencies
+2.Install the Dependencies:
 pip install -r requirements.txt
 
-3. Set Up Database
+3. Set Up the Database:
    python
    > > > from app import db
    > > > db.create_all()
    > > > exit()
 
 4.Run The Application in the terminal:
-python app.py
+write python app.py
 
-Open http://127.0.0.1:5000/ in your browser.
+Open http://127.0.0.1:5000/ in browser.
 
 Admin Login Details
 (Default Admin User)
