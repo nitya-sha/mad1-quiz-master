@@ -30,10 +30,27 @@
           >
         </li>
       </li>
-      <li class="nav-item">
-        <a class="nav-link" href="{{ url_for('user.user_search') }}"
-          >Search</a
+      <form
+          class="d-flex ms-auto"
+          action="{{ url_for('user.user_search') }}"
+          method="GET"
         >
+          <input
+            class="form-control me-2"
+            type="search"
+            name="query"
+            aria-label="Search"
+            style="
+              background-color: inherit;
+              border: 1px solid #444;
+              color: white;
+              box-shadow: none;
+            "
+          />
+          <button class="btn btn-outline-secondary" type="submit">
+            Search
+          </button>
+        </form>
 
         <li class="nav-item">
           <a class="nav-link" href="{{ url_for('auth.logout') }}">Logout</a>

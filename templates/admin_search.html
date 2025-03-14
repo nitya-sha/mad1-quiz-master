@@ -9,27 +9,6 @@
       rel="stylesheet"
     />
     <style>
-      body {
-        background-color: #f4f6f9;
-      }
-      .search-container {
-        max-width: 600px;
-        margin: 80px auto;
-        padding: 20px;
-        background: #fff;
-        border-radius: 15px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-      }
-      .search-input:focus {
-        box-shadow: 0 0 8px rgba(0, 128, 0, 0.5); /* Green shadow */
-        border-color: #28a745; /* Green border */
-        outline: none; /* Removes default outline */
-      }
-
-      .search-button {
-        border-radius: 50px;
-        padding: 10px 20px;
-      }
       .result-card {
         background: white;
         border-radius: 10px;
@@ -48,27 +27,7 @@
   </head>
   <body>
     {% include 'nav.html' %}
-    <div class="container">
-      <div class="search-container">
-        <h3 class="text-center text-success mb-3">Admin Panel - Search</h3>
-
-        <!-- Search Form -->
-        <form action="{{ url_for('admin.admin_search') }}" method="get">
-          <div class="input-group">
-            <input
-              type="text"
-              name="query"
-              class="form-control search-input"
-              placeholder="Find subjects, quizzes and users..."
-              required
-            />
-            <button type="submit" class="btn btn-success search-button">
-              Find
-            </button>
-          </div>
-        </form>
-      </div>
-
+    
       <!-- Searching Results -->
       {% if query %}
       <h5 class="text-center mt-4">
