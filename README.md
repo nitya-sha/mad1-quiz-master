@@ -41,5 +41,5 @@ Open http://127.0.0.1:5000/ in browser.
 Admin Login Details
 (Default Admin User)
 
-Username: admin
-Password: admin123
+Username: adminusername
+Password: adminpass
