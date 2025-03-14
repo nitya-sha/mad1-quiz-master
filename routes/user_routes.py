@@ -12,7 +12,6 @@ def user_dashboard():
    
     if current_user.is_admin:
         return redirect(url_for('auth.login'))  
-
     return render_template('user_dashboard.html')
 
 
